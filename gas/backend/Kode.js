@@ -1782,6 +1782,8 @@ function findPinRow_(name){
  return {sheet:sh,row:0,values:null,idx:idx,headers:h};
 }
 function createOrGetContingentPin_(name){
+ // PIN teks disimpan hanya untuk kebutuhan PDF rebuild. Batasi akses Sheet 'PIN Kontingen'
+ // kepada admin/panitia yang berwenang; autentikasi tetap memakai PIN Hash + Salt.
  var lock=LockService.getScriptLock();lock.waitLock(20000);
  try{
   var found=findPinRow_(name),sh=found.sheet,idx=found.idx;
@@ -3680,6 +3682,7 @@ function rebuildKontingenPdf_(name,actor){
   });
   // Ambil PIN yang disimpan saat penerbitan/reset. Jangan membuat PIN baru saat rebuild.
   var pinRecord=findPinRow_(name),storedPin=pinRecord.row?String(pinRecord.values[pinRecord.idx['PIN']]||''):'';
+  // Untuk data lama yang hanya memiliki Hash/Salt, PIN asli tidak dapat dipulihkan dari hash.
   var d={type:'kontingen',reg:String(g('No. Registrasi')||''),nama:name,pin:storedPin,cabang:String(g('Cabang Lomba')||''),waktu:g('Waktu')||new Date(),
     ketua:cur.ketua,tempat_lahir_ketua:cur.tempat_lahir_ketua,tanggal_lahir_ketua:cur.tanggal_lahir_ketua,alamat:cur.alamat,wa_ketua:cur.wa_ketua,email:cur.email,
     ketua_pr_ipnu:cur.ketua_pr_ipnu,ketua_pr_ippnu:cur.ketua_pr_ippnu,files:files,savedAttachments:saved,diperbarui:idDate_(new Date(),true)};
