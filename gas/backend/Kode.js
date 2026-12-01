@@ -1787,12 +1787,13 @@ function createOrGetContingentPin_(name){
   var found=findPinRow_(name),sh=found.sheet,idx=found.idx;
   var pin=createUniquePin_({}),salt=Utilities.getUuid()+Utilities.getUuid(),hash=hashContingentPin_(pin,salt),now=new Date();
   if(found.row){
-   sh.getRange(found.row,idx['PIN']+1).setValue('');
+   // PIN disimpan untuk kebutuhan regenerasi PDF; akses Sheet PIN wajib dibatasi untuk panitia.
+   sh.getRange(found.row,idx['PIN']+1).setValue(pin);
    sh.getRange(found.row,idx['Dibuat']+1).setValue(now);
    sh.getRange(found.row,idx['PIN Salt']+1).setValue(salt);
    sh.getRange(found.row,idx['PIN Hash']+1).setValue(hash);
   }else{
-   var row=new Array(found.headers.length).fill('');row[idx['Nama Kontingen']]=name;row[idx['PIN']]='';row[idx['Dibuat']]=now;row[idx['PIN Salt']]=salt;row[idx['PIN Hash']]=hash;sh.appendRow(row);
+   var row=new Array(found.headers.length).fill('');row[idx['Nama Kontingen']]=name;row[idx['PIN']]=pin;row[idx['Dibuat']]=now;row[idx['PIN Salt']]=salt;row[idx['PIN Hash']]=hash;sh.appendRow(row);
   }
   return pin;
  }finally{lock.releaseLock();}
@@ -3677,7 +3678,9 @@ function rebuildKontingenPdf_(name,actor){
       else if(mime==='image/png'||mime==='image/jpeg')files.push({label:x.label,name:file.getName(),type:mime,data:Utilities.base64Encode(blob.getBytes())});
     }catch(readErr){console.warn('Lampiran asli tidak dapat dibaca saat regenerasi PDF: '+x.label+' | '+readErr);}
   });
-  var d={type:'kontingen',reg:String(g('No. Registrasi')||''),nama:name,pin:'',cabang:String(g('Cabang Lomba')||''),waktu:g('Waktu')||new Date(),
+  // Ambil PIN yang disimpan saat penerbitan/reset. Jangan membuat PIN baru saat rebuild.
+  var pinRecord=findPinRow_(name),storedPin=pinRecord.row?String(pinRecord.values[pinRecord.idx['PIN']]||''):'';
+  var d={type:'kontingen',reg:String(g('No. Registrasi')||''),nama:name,pin:storedPin,cabang:String(g('Cabang Lomba')||''),waktu:g('Waktu')||new Date(),
     ketua:cur.ketua,tempat_lahir_ketua:cur.tempat_lahir_ketua,tanggal_lahir_ketua:cur.tanggal_lahir_ketua,alamat:cur.alamat,wa_ketua:cur.wa_ketua,email:cur.email,
     ketua_pr_ipnu:cur.ketua_pr_ipnu,ketua_pr_ippnu:cur.ketua_pr_ippnu,files:files,savedAttachments:saved,diperbarui:idDate_(new Date(),true)};
   var pdf=createRegistrationPdf(d,folder);assertPrivateIndividualFile_(pdf);
