@@ -433,11 +433,15 @@ function normalizeChoiceText(s){return String(s||'').replace(/[\u200B-\u200D\uFE
 function selectedBranchChoices(value){
  var raw=String(value||'').replace(/[\u200B-\u200D\uFEFF]/g,'').replace(/\u00A0/g,' ').trim();
  if(!raw)return [];
- return raw.split(';').map(function(part){
-  part=String(part||'').trim();if(!part)return null;
+ var choices=[];
+ raw.split(';').forEach(function(part){
+  part=String(part||'').trim();if(!part)return;
   var m=part.match(/^(.*?)\s*\((.*?)\)\s*$/);
-  return {branch:String(m?m[1]:part).replace(/\s+/g,' ').trim(),category:m?String(m[2]||'').replace(/\s+/g,' ').trim():''};
- }).filter(Boolean);
+  var branch=String(m?m[1]:part).replace(/\s+/g,' ').trim();
+  var categories=m?String(m[2]||'').split(/\s*,\s*/).map(function(x){return x.replace(/\s+/g,' ').trim();}).filter(Boolean):[''];
+  categories.forEach(function(category){choices.push({branch:branch,category:category});});
+ });
+ return choices;
 }
 function branchMatchesSelection(value,branch){var target=normalizeChoiceText(branch);return selectedBranchChoices(value).some(function(x){return normalizeChoiceText(x.branch)===target;});}
 function categoryMatchesSelection(value,branch,category){var b=normalizeChoiceText(branch),c=normalizeChoiceText(category);return selectedBranchChoices(value).some(function(x){return normalizeChoiceText(x.branch)===b&&normalizeChoiceText(x.category)===c;});}
@@ -468,8 +472,12 @@ function renderBranchOverview(){
  names=names.concat(extras);
  var html=names.map(function(name){
   var def=BRANCHES.filter(function(x){return normalizeChoiceText(x[0])===normalizeChoiceText(name);})[0],categories=def?def[1].slice():[];
-  (data.kontingen||[]).forEach(function(r){selectedBranchChoices(r.cabang).forEach(function(choice){if(normalizeChoiceText(choice.branch)===normalizeChoiceText(name)&&choice.category&&!categories.some(function(c){return normalizeChoiceText(c)===normalizeChoiceText(choice.category);}))categories.push(choice.category);});});
-  all.filter(function(r){return normalizeChoiceText(r.cabang)===normalizeChoiceText(name);}).forEach(function(r){var c=String(r.kategori||'').trim();if(c&&!categories.some(function(x){return normalizeChoiceText(x)===normalizeChoiceText(c);}))categories.push(c);});
+  // Cabang resmi hanya boleh menampilkan kategori yang ditetapkan pada BRANCHES.
+  // Data pendaftaran tidak boleh membuat kartu kategori tambahan seperti "Putra, Putri".
+  if(!def){
+   (data.kontingen||[]).forEach(function(r){selectedBranchChoices(r.cabang).forEach(function(choice){if(normalizeChoiceText(choice.branch)===normalizeChoiceText(name)&&choice.category&&!categories.some(function(c){return normalizeChoiceText(c)===normalizeChoiceText(choice.category);}))categories.push(choice.category);});});
+   all.filter(function(r){return normalizeChoiceText(r.cabang)===normalizeChoiceText(name);}).forEach(function(r){var c=String(r.kategori||'').trim();if(c&&!categories.some(function(x){return normalizeChoiceText(x)===normalizeChoiceText(c);}))categories.push(c);});
+  }
   if(!categories.length)categories=['Kategori belum terpetakan'];
   var branchSelected=(data.kontingen||[]).filter(function(r){return r.status==='Terverifikasi'&&branchMatchesSelection(r.cabang,name);}).length;
   var cards=categories.map(function(category){var st=categoryStats(name,category),alert=st.waiting?' '+st.waiting+' menunggu':st.revision?' '+st.revision+' revisi':st.rejected?' '+st.rejected+' ditolak':'Tidak ada antrean';
