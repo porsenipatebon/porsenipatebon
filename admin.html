@@ -478,6 +478,36 @@ function renderBranchDetailSummary(){
  note.textContent='Rekap dihitung dari kontingen berstatus Terverifikasi yang mengonfirmasi memilih '+prettyBranch(activeBranch)+'. Jika satu kontingen mendaftar pada beberapa kategori, status Terverifikasi dihitung jika seluruh pendaftarannya pada cabang ini sudah terverifikasi.';
  panel.classList.remove('hidden');
 }
+
+function normalizeChoiceText(value){
+ return String(value==null?'':value).replace(/[\u200B-\u200D\uFEFF]/g,'').replace(/\u00A0/g,' ').replace(/\s+/g,' ').trim().toLowerCase();
+}
+function selectedBranchChoices(value){
+ var raw=String(value||'').replace(/[\u200B-\u200D\uFEFF]/g,'').replace(/\u00A0/g,' ').trim();
+ if(!raw)return [];
+ return raw.split(';').map(function(part){
+  part=String(part||'').trim();if(!part)return null;
+  var m=part.match(/^(.*?)\s*\((.*?)\)\s*$/);
+  return {branch:String(m?m[1]:part).replace(/\s+/g,' ').trim(),category:m?String(m[2]||'').replace(/\s+/g,' ').trim():''};
+ }).filter(Boolean);
+}
+function categoryMatchesSelection(value,branch,category){
+ var b=normalizeChoiceText(branch),c=normalizeChoiceText(category);
+ return selectedBranchChoices(value).some(function(x){return normalizeChoiceText(x.branch)===b&&normalizeChoiceText(x.category)===c;});
+}
+function contingentKey(record){return normalizeChoiceText(record&&record.nama);}
+function categoryStats(branch,category){
+ var selected=(data.kontingen||[]).filter(function(r){return normalizeChoiceText(r.status)==='terverifikasi'&&categoryMatchesSelection(r.cabang,branch,category);});
+ var submitted=(data.cabang||[]).filter(function(r){return normalizeChoiceText(r.cabang)===normalizeChoiceText(branch)&&normalizeChoiceText(r.kategori)===normalizeChoiceText(category);});
+ var byKey={};
+ selected.forEach(function(r){var key=contingentKey(r);if(key)byKey[key]={submitted:false,statuses:[]};});
+ submitted.forEach(function(r){var key=contingentKey(r);if(!key||!byKey[key])return;byKey[key].submitted=true;byKey[key].statuses.push(String(r.status||'Menunggu Verifikasi').trim());});
+ var entries=Object.keys(byKey).map(function(key){return byKey[key];}),sent=entries.filter(function(x){return x.submitted;});
+ var verified=0,waiting=0,revision=0,rejected=0;
+ sent.forEach(function(x){var a=x.statuses;if(a.length&&a.every(function(v){return v==='Terverifikasi';}))verified++;else if(a.indexOf('Ditolak')>=0)rejected++;else if(a.indexOf('Perlu Revisi')>=0)revision++;else waiting++;});
+ return {selected:entries.length,submitted:sent.length,missing:entries.length-sent.length,verified:verified,waiting:waiting,revision:revision,rejected:rejected};
+}
+
 function renderBranchOverview(){
  var verifiedKontingen=(data.kontingen||[]).filter(function(r){return String(r.status||'').trim()==='Terverifikasi';});
  /* BRANCHES adalah daftar resmi 16 cabang dan 24 kategori dari sistem.
