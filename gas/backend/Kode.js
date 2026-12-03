@@ -647,6 +647,7 @@ function doPost(e){
   if(d.action==='public_registration_status')return out({ok:true,registration:registrationControls_()});
   if(d.action==='admin_get_registration_controls')return out(adminGetRegistrationControls_(d.token));
   if(d.action==='admin_set_registration_controls')return out(adminSetRegistrationControls_(d));
+  if(d.action==='admin_set_branch_registration_control')return out(adminSetBranchRegistrationControl_(d));
   if(d.action==='public_news')return out({ok:true,news:getPublicNews_()});
   if(d.action==='admin_news_list')return out(adminNewsList_(d.token));
   if(d.action==='admin_news_save')return out(adminNewsSave_(d));
@@ -1632,8 +1633,21 @@ function authorizeEmailService(){
 }
 
 function registrationControls_(){
- var p=perfProps_();
- return {kontingen:p['REG_OPEN_KONTINGEN']==='true',cabang:p['REG_OPEN_CABANG']==='true',maintenanceCabang:p['REG_MAINTENANCE_CABANG']==='true',updatedAt:p['REG_OPEN_UPDATED_AT']||'',updatedBy:p['REG_OPEN_UPDATED_BY']||''};
+ var p=perfProps_(),overrides={};
+ try{overrides=JSON.parse(p['REG_OPEN_BRANCH_OVERRIDES']||'{}')||{};}catch(e){overrides={};}
+ return {kontingen:p['REG_OPEN_KONTINGEN']==='true',cabang:p['REG_OPEN_CABANG']==='true',maintenanceCabang:p['REG_MAINTENANCE_CABANG']==='true',branchOverrides:overrides,updatedAt:p['REG_OPEN_UPDATED_AT']||'',updatedBy:p['REG_OPEN_UPDATED_BY']||''};
+}
+function branchRegistrationKey_(branch){return normalizeEvent_(String(branch||'').trim());}
+function adminSetBranchRegistrationControl_(d){
+ var admin=requireAdmin_(d.token),branch=String(d.cabang||'').trim(),state=String(d.state||'');
+ if(!branch||!KAT[branch])throw new Error('Cabang lomba tidak valid.');
+ if(['open','closed','schedule'].indexOf(state)<0)throw new Error('Status kontrol cabang tidak valid.');
+ var p=PropertiesService.getScriptProperties(),raw=p.getProperty('REG_OPEN_BRANCH_OVERRIDES')||'{}',map={};
+ try{map=JSON.parse(raw)||{};}catch(e){map={};}
+ var key=branchRegistrationKey_(branch);if(state==='schedule')delete map[key];else map[key]={branch:branch,state:state,updatedAt:Utilities.formatDate(new Date(),'Asia/Jakarta','dd-MM-yyyy HH:mm:ss'),updatedBy:admin.user||'Admin'};
+ p.setProperty('REG_OPEN_BRANCH_OVERRIDES',JSON.stringify(map));p.setProperty('REG_OPEN_UPDATED_AT',Utilities.formatDate(new Date(),'Asia/Jakarta','dd-MM-yyyy HH:mm:ss'));p.setProperty('REG_OPEN_UPDATED_BY',admin.user||'Admin');invalidatePublicCache_('registration');
+ logSecurityEvent_(admin.user,'KONTROL CABANG '+branch.toUpperCase(),state==='open'?'DIBUKA':state==='closed'?'DITUTUP':'KEMBALI KE JADWAL',state==='schedule'?'Cabang mengikuti kontrol global dan tanggal otomatis.':'Kontrol manual cabang lomba '+branch+'.');
+ return {ok:true,registration:registrationControls_(),message:state==='open'?'Pendaftaran '+branch+' berhasil dibuka secara manual.':state==='closed'?'Pendaftaran '+branch+' berhasil ditutup.':'Pendaftaran '+branch+' kembali mengikuti jadwal dan kontrol global.'};
 }
 function adminGetRegistrationControls_(token){requireAdmin_(token);return {ok:true,registration:registrationControls_()};}
 function adminSetRegistrationControls_(d){
@@ -1645,7 +1659,7 @@ function adminSetRegistrationControls_(d){
  var label=type==='kontingen'?'kontingen':(type==='cabang'?'cabang lomba':'mode perbaikan cabang lomba');
  return {ok:true,registration:registrationControls_(),message:type==='maintenance_cabang'?(open?'Mode perbaikan aktif. Pengiriman berkas cabang lomba dihentikan sementara.':'Mode perbaikan dinonaktifkan. Status pendaftaran cabang kembali mengikuti pengaturan pembukaan dan tanggal.'):'Pendaftaran '+label+(open?' berhasil dibuka. Tanggal otomatis diabaikan.':' berhasil ditutup.')};
 }
-function registrationIsOpen_(type){var c=registrationControls_();return type==='kontingen'?c.kontingen:c.cabang;}
+function registrationIsOpen_(type,branch){var c=registrationControls_();if(type==='kontingen')return c.kontingen;var ov=c.branchOverrides||{},entry=ov[branchRegistrationKey_(branch)];if(entry&&entry.state==='closed')return false;if(entry&&entry.state==='open')return true;return c.cabang;}
 
 function validate(d){
  ['nama'].forEach(function(k){if(!String(d[k]||'').trim())throw new Error('Nama kontingen wajib diisi.');});
@@ -1661,7 +1675,9 @@ function validate(d){
  }
  if(d.type==='cabang'){
   if(!KAT[d.cabang])throw new Error('Cabang lomba tidak terdaftar.');
-  if(!registrationIsOpen_('cabang')){var now=new Date(),deadline=d.cabang==='Badminton'?new Date(2026,10,29,23,59,59):(d.cabang==='Duta Pelajar'||d.cabang==='Voli'?new Date(2026,11,6,23,59,59):new Date(2026,11,19,23,59,59));
+  var control=registrationControls_(),branchOverride=(control.branchOverrides||{})[branchRegistrationKey_(d.cabang)];
+  if(branchOverride&&branchOverride.state==='closed')throw new Error('Pendaftaran '+d.cabang+' sedang ditutup oleh panitia.');
+  if(!(branchOverride&&branchOverride.state==='open')&&!control.cabang){var now=new Date(),deadline=d.cabang==='Badminton'?new Date(2026,10,29,23,59,59):(d.cabang==='Duta Pelajar'||d.cabang==='Voli'?new Date(2026,11,6,23,59,59):new Date(2026,11,19,23,59,59));
   if(now<new Date(2026,10,1,0,0,0))throw new Error('Pengumpulan berkas cabang lomba dibuka mulai 1 November 2026.');
   if(now>deadline)throw new Error('Pengumpulan berkas '+d.cabang+' sudah ditutup pada '+(d.cabang==='Badminton'?'29 November 2026':(d.cabang==='Duta Pelajar'||d.cabang==='Voli'?'6 Desember 2026':'19 Desember 2026'))+'.');}
   if(KAT[d.cabang].indexOf(d.kategori)<0)throw new Error('Kategori tidak sesuai dengan cabang lomba.');
