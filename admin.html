@@ -125,6 +125,11 @@
   <div id="branchDetailToolbar" class="hidden" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px">
    <button type="button" id="backToBranchList" class="btn light">← Semua Cabang</button><b id="selectedBranchTitle" style="color:var(--navy)"></b>
   </div>
+  <section id="branchDetailSummary" class="panel hidden" style="margin:0 0 12px;padding:16px">
+   <div class="eyebrow">REKAP PILIHAN & PENDAFTARAN CABANG</div>
+   <div id="branchDetailSummaryGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;margin-top:12px"></div>
+   <p id="branchDetailSummaryNote" class="muted" style="font-size:11px;margin:10px 0 0"></p>
+  </section>
   <section id="branchRegistrationControl" class="panel hidden" style="margin:0 0 12px;padding:16px">
    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap">
     <div><div class="eyebrow">KONTROL PER CABANG</div><b style="display:block;color:var(--navy);margin:4px 0">Status pendaftaran cabang ini</b><p id="branchRegistrationStatus" class="muted" style="font-size:12px;margin:4px 0 0">Memuat status…</p></div>
@@ -413,6 +418,50 @@ function setPublicRecapMode(mode){
   data.modeRekapPublik=j.mode;renderPublicRecapMode();toast(j.message);
  }).catch(function(err){toast(err.message);}).finally(function(){buttons.forEach(function(b){b.disabled=false;});});
 }
+function selectedBranchNames(value){
+ var raw=String(value||'').trim();if(!raw)return [];
+ try{var parsed=JSON.parse(raw);if(Array.isArray(parsed))return parsed.map(function(x){return String(x||'').trim();}).filter(Boolean);}catch(e){}
+ return raw.split(/[,\n;|]+/).map(function(x){return x.trim();}).filter(Boolean);
+}
+function branchMatchesSelection(value,branch){
+ var target=prettyBranch(branch).toLowerCase();
+ return selectedBranchNames(value).some(function(x){return prettyBranch(x).toLowerCase()===target;});
+}
+function renderBranchDetailSummary(){
+ var panel=$('branchDetailSummary'),grid=$('branchDetailSummaryGrid'),note=$('branchDetailSummaryNote');
+ if(!panel||!grid||!activeBranch){if(panel)panel.classList.add('hidden');return;}
+ var selected=(data.kontingen||[]).filter(function(r){return branchMatchesSelection(r.cabang,activeBranch);});
+ var submitted=(data.cabang||[]).filter(function(r){return prettyBranch(r.cabang).toLowerCase()===prettyBranch(activeBranch).toLowerCase();});
+ var byName={};
+ selected.forEach(function(r){var key=String(r.nama||'').trim().toLowerCase();if(key)byName[key]={name:r.nama,submitted:false,statuses:[]};});
+ submitted.forEach(function(r){
+  var key=String(r.nama||'').trim().toLowerCase();if(!key)return;
+  if(!byName[key])byName[key]={name:r.nama,submitted:true,statuses:[]};
+  byName[key].submitted=true;byName[key].statuses.push(String(r.status||'Menunggu Verifikasi'));
+ });
+ var entries=Object.keys(byName).map(function(k){return byName[k];});
+ var sent=entries.filter(function(x){return x.submitted;}),notSent=entries.length-sent.length;
+ var verified=0,waiting=0,revision=0,rejected=0;
+ sent.forEach(function(x){
+  var s=x.statuses;
+  if(s.length&&s.every(function(v){return v==='Terverifikasi';}))verified++;
+  else if(s.indexOf('Ditolak')>=0)rejected++;
+  else if(s.indexOf('Perlu Revisi')>=0)revision++;
+  else waiting++;
+ });
+ var metrics=[
+  ['Kontingen memilih',entries.length,'#1e3a8a'],
+  ['Sudah mengumpulkan',sent.length,'#0f766e'],
+  ['Belum mengumpulkan',notSent,'#b45309'],
+  ['Terverifikasi',verified,'#15803d'],
+  ['Menunggu verifikasi',waiting,'#64748b'],
+  ['Perlu revisi',revision,'#c2410c'],
+  ['Ditolak',rejected,'#b91c1c']
+ ];
+ grid.innerHTML=metrics.map(function(m){return '<div style="border:1px solid var(--line,#e2e8f0);border-radius:12px;padding:11px;background:var(--surface,#fff)"><div style="font-size:23px;font-weight:800;color:'+m[2]+';line-height:1.1">'+m[1]+'</div><div style="font-size:11px;color:#64748b;margin-top:5px">'+esc(m[0])+'</div></div>';}).join('');
+ note.textContent='Rekap dihitung berdasarkan jumlah kontingen unik yang mengonfirmasi memilih '+prettyBranch(activeBranch)+'. Jika satu kontingen mendaftar pada beberapa kategori, status Terverifikasi dihitung jika seluruh pendaftarannya pada cabang ini sudah terverifikasi.';
+ panel.classList.remove('hidden');
+}
 function renderBranchOverview(){
  var all=data.cabang||[],names=BRANCHES.map(function(x){return x[0];});
  var extras=Array.from(new Set(all.map(function(r){return String(r.cabang||'').trim();}).filter(Boolean))).filter(function(n){return !names.some(function(b){return prettyBranch(b).toLowerCase()===prettyBranch(n).toLowerCase();});});
@@ -428,9 +477,45 @@ function renderBranchOverview(){
  $('branchOverviewList').innerHTML=html||'<div class="empty">Belum ada data cabang lomba.</div>';
  $('branchOverviewList').querySelectorAll('[data-branch-open]').forEach(function(btn){btn.addEventListener('click',function(){activeBranch=btn.getAttribute('data-branch-open');currentPage=1;renderBranchView();renderTable();});});
 }
-function renderBranchView(){var isBranch=tab==='cabang',overview=isBranch&&!activeBranch,detail=isBranch&&!!activeBranch;$('branchOverviewPanel').classList.toggle('hidden',!overview);$('branchDetailToolbar').classList.toggle('hidden',!detail);$('branchRegistrationControl').classList.toggle('hidden',!detail);$('recordsPanel').classList.toggle('hidden',!detail&&isBranch);if(detail){$('selectedBranchTitle').textContent=prettyBranch(activeBranch);loadBranchRegistrationControl();}}
+function renderBranchView(){var isBranch=tab==='cabang',overview=isBranch&&!activeBranch,detail=isBranch&&!!activeBranch;$('branchOverviewPanel').classList.toggle('hidden',!overview);$('branchDetailToolbar').classList.toggle('hidden',!detail);$('branchDetailSummary').classList.toggle('hidden',!detail);$('branchRegistrationControl').classList.toggle('hidden',!detail);$('recordsPanel').classList.toggle('hidden',!detail&&isBranch);if(detail){$('selectedBranchTitle').textContent=prettyBranch(activeBranch);renderBranchDetailSummary();loadBranchRegistrationControl();}}
 function findBranchOverride(registration,branch){var map=(registration&&registration.branchOverrides)||{},target=String(branch||'').trim().toLowerCase();var keys=Object.keys(map);for(var i=0;i<keys.length;i++){var item=map[keys[i]]||{};if(String(item.branch||'').trim().toLowerCase()===target||prettyBranch(item.branch||'').toLowerCase()===prettyBranch(branch).toLowerCase())return item;}return null;}
-function renderBranchRegistrationControl(registration){var r=registration||{},ov=findBranchOverride(r,activeBranch),status=$('branchRegistrationStatus'),meta=$('branchRegistrationMeta');if(!activeBranch)return;var label=ov&&ov.state==='open'?'DIBUKA MANUAL':ov&&ov.state==='closed'?'DITUTUP MANUAL':r.cabang?'TERBUKA MENGIKUTI CONTROL CENTER':'MENGIKUTI JADWAL PENDAFTARAN';if(r.maintenanceCabang)label+=' · MODE PERBAIKAN AKTIF';status.textContent=label;meta.textContent=ov?'Diubah '+(ov.updatedAt||'')+(ov.updatedBy?' oleh '+ov.updatedBy:'')+'. Kontrol manual cabang ini mengesampingkan jadwal global.':(r.cabang?'Belum ada pengaturan khusus. Cabang mengikuti pembukaan global dari Control Center.':'Belum ada pengaturan khusus. Cabang mengikuti jadwal tanggal yang ditetapkan.');['branchOpenManual','branchCloseManual','branchFollowSchedule'].forEach(function(id){var b=$(id);if(b)b.disabled=!!r.maintenanceCabang&&id!=='branchFollowSchedule';});$('branchOpenManual').className='btn '+(ov&&ov.state==='open'?'':'warm');$('branchCloseManual').className='btn '+(ov&&ov.state==='closed'?'':'danger');$('branchFollowSchedule').className='btn light';}
+function branchDeadlineInfo(branch){
+ var name=prettyBranch(branch);
+ var ymd=name==='Badminton'?'2026-11-29':(name==='Duta Pelajar'||name==='Voli'?'2026-12-06':'2026-12-19');
+ var parts=ymd.split('-').map(Number);
+ var end=new Date(parts[0],parts[1]-1,parts[2],23,59,59,999);
+ var months=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+ var dateLabel=parts[0]+' '+months[parts[1]-1]+' '+parts[2];
+ return {label:dateLabel,end:end,closed:new Date()>end,cutoff:dateLabel+' pukul 23.59 WIB'};
+}
+function renderBranchRegistrationControl(registration){
+ var r=registration||{},ov=findBranchOverride(r,activeBranch),status=$('branchRegistrationStatus'),meta=$('branchRegistrationMeta');
+ if(!activeBranch)return;
+ var deadline=branchDeadlineInfo(activeBranch),label='',detail='';
+ if(ov&&ov.state==='open'){
+  label='PENDAFTARAN DIBUKA MANUAL';
+  detail='Status aktif: dibuka secara manual oleh panitia. Jadwal penutupan otomatis '+deadline.cutoff+' untuk sementara diabaikan.';
+ }else if(ov&&ov.state==='closed'){
+  label='PENDAFTARAN DITUTUP MANUAL';
+  detail='Status aktif: ditutup secara manual pada '+(ov.updatedAt||'waktu tidak tersedia')+(ov.updatedBy?' oleh '+ov.updatedBy:'')+'. Jadwal penutupan otomatis '+deadline.cutoff+' tidak berlaku selama penutupan manual.';
+ }else if(r.cabang){
+  label='PENDAFTARAN DIBUKA MELALUI CONTROL CENTER';
+  detail='Status aktif: dibuka melalui kontrol global. Jadwal penutupan otomatis '+deadline.cutoff+' diabaikan selama kontrol global membuka pendaftaran.';
+ }else if(deadline.closed){
+  label='PENDAFTARAN SUDAH DITUTUP OTOMATIS';
+  detail='Ditutup otomatis pada '+deadline.cutoff+'. Batas akhir ini berlaku untuk seluruh kategori dalam cabang lomba ini.';
+ }else{
+  label='PENDAFTARAN MENGIKUTI JADWAL';
+  detail='Pendaftaran dijadwalkan ditutup otomatis pada '+deadline.cutoff+'.';
+ }
+ if(r.maintenanceCabang){label+=' · MODE PERBAIKAN AKTIF';detail+=' Pengiriman berkas saat ini diblokir karena mode perbaikan aktif.';}
+ status.textContent=label;
+ meta.textContent=detail+(ov?' Pengaturan cabang terakhir diperbarui '+(ov.updatedAt||'')+'.':'');
+ ['branchOpenManual','branchCloseManual','branchFollowSchedule'].forEach(function(id){var b=$(id);if(b)b.disabled=!!r.maintenanceCabang&&id!=='branchFollowSchedule';});
+ $('branchOpenManual').className='btn '+(ov&&ov.state==='open'?'':'warm');
+ $('branchCloseManual').className='btn '+(ov&&ov.state==='closed'?'':'danger');
+ $('branchFollowSchedule').className='btn light';
+}
 function loadBranchRegistrationControl(){if(!activeBranch)return;call({action:'admin_get_registration_controls',token:token}).then(function(j){if(tab==='cabang'&&activeBranch)renderBranchRegistrationControl(j.registration);}).catch(function(e){$('branchRegistrationStatus').textContent='Gagal memuat status: '+e.message;});}
 function setBranchRegistrationControl(state){if(!activeBranch)return;var label=prettyBranch(activeBranch),question=state==='open'?'Buka pendaftaran '+label+' secara manual? Tanggal otomatis akan diabaikan untuk cabang ini.':state==='closed'?'Tutup pendaftaran '+label+'? Kontingen tidak dapat mengirim pendaftaran baru untuk cabang ini.':'Kembalikan '+label+' agar mengikuti jadwal dan kontrol global?';if(!window.confirm(question))return;var ids=['branchOpenManual','branchCloseManual','branchFollowSchedule'];ids.forEach(function(id){$(id).disabled=true;});call({action:'admin_set_branch_registration_control',token:token,cabang:activeBranch,state:state}).then(function(j){toast(j.message);renderBranchRegistrationControl(j.registration);}).catch(function(e){toast(e.message);}).finally(function(){ids.forEach(function(id){$(id).disabled=false;});});}
 function records(){if(tab==='kontingen')return (data.kontingen||[]).filter(function(r){return r.type==='kontingen';});if(tab==='cabang')return (data.cabang||[]).filter(function(r){return r.type==='cabang';});return [];}
