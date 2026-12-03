@@ -115,7 +115,7 @@
   
   <section id="branchOverviewPanel" class="panel hidden" style="margin-bottom:14px">
    <div class="eyebrow">PENGELOLAAN PENDAFTARAN</div><h2 style="font:800 18px Manrope;color:var(--navy);margin:5px 0 4px">Pilih Cabang Lomba</h2>
-   <p class="muted" style="font-size:12px;margin:0 0 14px">Setiap cabang menampilkan kartu statistik untuk masing-masing kategori. Pilih Lihat Data pada kategori untuk memeriksa berkas kontingen yang benar-benar memilih kategori tersebut.</p>
+   <p class="muted" style="font-size:12px;margin:0 0 14px">Setiap cabang menampilkan kartu statistik untuk masing-masing kategori. Angka pada setiap kartu dihitung dari data pendaftaran kontingen, bukan jumlah individu peserta. Pilih Lihat Data untuk memeriksa formulir, daftar peserta, dan berkas tiap kontingen.</p>
    <div id="branchOverviewList" class="branch-overview-list"></div>
   </section>
   <div id="branchDetailToolbar" class="hidden" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px">
@@ -457,9 +457,9 @@ function renderBranchDetailSummary(){
  if(!panel||!grid||!activeBranch){if(panel)panel.classList.add('hidden');return;}
  var stats=activeCategory?categoryStats(activeBranch,activeCategory):null;
  if(!stats){panel.classList.add('hidden');return;}
- var metrics=[['Memilih',stats.selected,'#1e3a8a'],['Sudah mengumpulkan',stats.submitted,'#0f766e'],['Belum mengumpulkan',stats.missing,'#b45309'],['Terverifikasi',stats.verified,'#15803d'],['Menunggu',stats.waiting,'#64748b'],['Revisi',stats.revision,'#c2410c'],['Ditolak',stats.rejected,'#b91c1c']];
+ var metrics=[['Kontingen memilih',stats.selected,'#1e3a8a'],['Kontingen mengumpulkan berkas',stats.submitted,'#0f766e'],['Kontingen belum mengumpulkan',stats.missing,'#b45309'],['Terverifikasi',stats.verified,'#15803d'],['Menunggu',stats.waiting,'#64748b'],['Revisi',stats.revision,'#c2410c'],['Ditolak',stats.rejected,'#b91c1c']];
  grid.innerHTML=metrics.map(function(m){return '<div style="border:1px solid var(--line,#e2e8f0);border-radius:12px;padding:11px;background:var(--surface,#fff)"><div style="font-size:23px;font-weight:800;color:'+m[2]+';line-height:1.1">'+m[1]+'</div><div style="font-size:11px;color:#64748b;margin-top:5px">'+esc(m[0])+'</div></div>';}).join('');
- note.textContent='Rekap khusus kategori '+activeCategory+'. Hanya kontingen terverifikasi yang memilih kategori ini yang dihitung.';
+ note.textContent='Rekap jumlah kontingen untuk kategori '+activeCategory+'. Data peserta individu dapat dilihat pada detail formulir pendaftaran cabang lomba.';
  panel.classList.remove('hidden');
 }
 function renderBranchOverview(){
@@ -473,7 +473,7 @@ function renderBranchOverview(){
   if(!categories.length)categories=['Kategori belum terpetakan'];
   var branchSelected=(data.kontingen||[]).filter(function(r){return r.status==='Terverifikasi'&&branchMatchesSelection(r.cabang,name);}).length;
   var cards=categories.map(function(category){var st=categoryStats(name,category),alert=st.waiting?' '+st.waiting+' menunggu':st.revision?' '+st.revision+' revisi':st.rejected?' '+st.rejected+' ditolak':'Tidak ada antrean';
-   return '<section class="category-stat-card"><h4>'+esc(category)+'</h4><div class="category-main-stats"><div><b>'+st.selected+'</b><span>Memilih</span></div><div><b>'+st.submitted+'</b><span>Sudah mengumpulkan</span></div><div><b>'+st.missing+'</b><span>Belum mengumpulkan</span></div></div><div class="category-status-line"><span class="verified">'+st.verified+' Terverifikasi</span><span>'+esc(alert.trim())+'</span></div><div class="category-status-extra"><span>'+st.waiting+' Menunggu</span><span>'+st.revision+' Revisi</span><span>'+st.rejected+' Ditolak</span></div><button type="button" class="btn light" data-category-open="'+esc(name)+'" data-category-name="'+esc(category)+'">Lihat Data '+esc(category)+' →</button></section>';
+   return '<section class="category-stat-card"><h4>'+esc(category)+'</h4><div class="category-main-stats"><div><b>'+st.selected+'</b><span>Kontingen memilih</span></div><div><b>'+st.submitted+'</b><span>Kontingen mengumpulkan berkas</span></div><div><b>'+st.missing+'</b><span>Kontingen belum mengumpulkan</span></div></div><div class="category-status-line"><span class="verified">'+st.verified+' Terverifikasi</span><span>'+esc(alert.trim())+'</span></div><div class="category-status-extra"><span>'+st.waiting+' Menunggu</span><span>'+st.revision+' Revisi</span><span>'+st.rejected+' Ditolak</span></div><button type="button" class="btn light" data-category-open="'+esc(name)+'" data-category-name="'+esc(category)+'">Lihat Data '+esc(category)+' →</button></section>';
   }).join('');
   return '<article class="branch-overview-card branch-category-group"><div class="branch-overview-top"><b>'+esc(prettyBranch(name))+'</b><span class="status wait">'+branchSelected+' kontingen memilih cabang</span></div><div class="branch-category-list">'+cards+'</div></article>';
  }).join('');
