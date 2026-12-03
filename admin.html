@@ -463,22 +463,42 @@ function renderBranchDetailSummary(){
  panel.classList.remove('hidden');
 }
 function renderBranchOverview(){
- var all=data.cabang||[],names=BRANCHES.map(function(x){return x[0];});
- var extras=Array.from(new Set(all.map(function(r){return String(r.cabang||'').trim();}).filter(Boolean))).filter(function(n){return !names.some(function(b){return normalizeChoiceText(b)===normalizeChoiceText(n);});});
- names=names.concat(extras);
+ var all=data.cabang||[];
+ /* Daftar cabang tetap mengikuti struktur cabang lomba, tetapi kategori
+    hanya dibaca dari pilihan kontingen yang statusnya Terverifikasi. */
+ var names=BRANCHES.map(function(x){return x[0];});
+ var verifiedKontingen=(data.kontingen||[]).filter(function(r){return String(r.status||'').trim()==='Terverifikasi';});
+ verifiedKontingen.forEach(function(r){
+  selectedBranchChoices(r.cabang).forEach(function(choice){
+   if(choice.branch&&!names.some(function(n){return normalizeChoiceText(n)===normalizeChoiceText(choice.branch);}))names.push(choice.branch);
+  });
+ });
  var html=names.map(function(name){
-  var def=BRANCHES.filter(function(x){return normalizeChoiceText(x[0])===normalizeChoiceText(name);})[0],categories=def?def[1].slice():[];
-  (data.kontingen||[]).forEach(function(r){selectedBranchChoices(r.cabang).forEach(function(choice){if(normalizeChoiceText(choice.branch)===normalizeChoiceText(name)&&choice.category&&!categories.some(function(c){return normalizeChoiceText(c)===normalizeChoiceText(choice.category);}))categories.push(choice.category);});});
-  all.filter(function(r){return normalizeChoiceText(r.cabang)===normalizeChoiceText(name);}).forEach(function(r){var c=String(r.kategori||'').trim();if(c&&!categories.some(function(x){return normalizeChoiceText(x)===normalizeChoiceText(c);}))categories.push(c);});
-  if(!categories.length)categories=['Kategori belum terpetakan'];
-  var branchSelected=(data.kontingen||[]).filter(function(r){return r.status==='Terverifikasi'&&branchMatchesSelection(r.cabang,name);}).length;
-  var cards=categories.map(function(category){var st=categoryStats(name,category),alert=st.waiting?' '+st.waiting+' menunggu':st.revision?' '+st.revision+' revisi':st.rejected?' '+st.rejected+' ditolak':'Tidak ada antrean';
-   return '<section class="category-stat-card"><h4>'+esc(category)+'</h4><div class="category-main-stats"><div><b>'+st.selected+'</b><span>Memilih</span></div><div><b>'+st.submitted+'</b><span>Sudah mengumpulkan</span></div><div><b>'+st.missing+'</b><span>Belum mengumpulkan</span></div></div><div class="category-status-line"><span class="verified">'+st.verified+' Terverifikasi</span><span>'+esc(alert.trim())+'</span></div><div class="category-status-extra"><span>'+st.waiting+' Menunggu</span><span>'+st.revision+' Revisi</span><span>'+st.rejected+' Ditolak</span></div><button type="button" class="btn light" data-category-open="'+esc(name)+'" data-category-name="'+esc(category)+'">Lihat Data '+esc(category)+' →</button></section>';
+  var categories=[];
+  verifiedKontingen.forEach(function(r){
+   selectedBranchChoices(r.cabang).forEach(function(choice){
+    if(normalizeChoiceText(choice.branch)===normalizeChoiceText(name)&&choice.category&&
+       !categories.some(function(c){return normalizeChoiceText(c)===normalizeChoiceText(choice.category);}))categories.push(choice.category);
+   });
+  });
+  categories.sort(function(x,y){return x.localeCompare(y,'id',{sensitivity:'base',numeric:true});});
+  var branchSelected=verifiedKontingen.filter(function(r){return branchMatchesSelection(r.cabang,name);}).length;
+  var cards=categories.map(function(category){
+   var st=categoryStats(name,category);
+   var alert=st.waiting?st.waiting+' menunggu':st.revision?st.revision+' revisi':st.rejected?st.rejected+' ditolak':'Tidak ada antrean';
+   return '<section class="category-stat-card"><h4>'+esc(category)+'</h4><div class="category-main-stats"><div><b>'+st.selected+'</b><span>Memilih</span></div><div><b>'+st.submitted+'</b><span>Sudah mengumpulkan</span></div><div><b>'+st.missing+'</b><span>Belum mengumpulkan</span></div></div><div class="category-status-line"><span class="verified">'+st.verified+' Terverifikasi</span><span>'+esc(alert)+'</span></div><div class="category-status-extra"><span>'+st.waiting+' Menunggu</span><span>'+st.revision+' Revisi</span><span>'+st.rejected+' Ditolak</span></div><button type="button" class="btn light" data-category-open="'+esc(name)+'" data-category-name="'+esc(category)+'">Lihat Data '+esc(category)+' →</button></section>';
   }).join('');
-  return '<article class="branch-overview-card branch-category-group"><div class="branch-overview-top"><b>'+esc(prettyBranch(name))+'</b><span class="status wait">'+branchSelected+' kontingen memilih cabang</span></div><div class="branch-category-list">'+cards+'</div></article>';
+  var categoryContent=cards||'<div class="muted" style="padding:14px 2px">Belum ada kategori yang dipilih oleh kontingen terverifikasi.</div>';
+  return '<article class="branch-overview-card branch-category-group"><div class="branch-overview-top"><b>'+esc(prettyBranch(name))+'</b><span class="status wait">'+branchSelected+' kontingen memilih cabang</span></div><div class="branch-category-list">'+categoryContent+'</div></article>';
  }).join('');
  $('branchOverviewList').innerHTML=html||'<div class="empty">Belum ada data cabang lomba.</div>';
- $('branchOverviewList').querySelectorAll('[data-category-open]').forEach(function(btn){btn.addEventListener('click',function(){activeBranch=btn.getAttribute('data-category-open');activeCategory=btn.getAttribute('data-category-name');currentPage=1;renderBranchView();renderTable();});});
+ $('branchOverviewList').querySelectorAll('[data-category-open]').forEach(function(btn){
+  btn.addEventListener('click',function(){
+   activeBranch=btn.getAttribute('data-category-open');
+   activeCategory=btn.getAttribute('data-category-name');
+   currentPage=1;renderBranchView();renderTable();
+  });
+ });
 }
 function renderBranchView(){var isBranch=tab==='cabang',overview=isBranch&&!activeBranch,detail=isBranch&&!!activeBranch;$('branchOverviewPanel').classList.toggle('hidden',!overview);$('branchDetailToolbar').classList.toggle('hidden',!detail);$('branchDetailSummary').classList.toggle('hidden',!detail||!activeCategory);$('branchRegistrationControl').classList.toggle('hidden',!detail);$('recordsPanel').classList.toggle('hidden',!detail&&isBranch);if(detail){$('selectedBranchTitle').textContent=prettyBranch(activeBranch)+(activeCategory?' · '+activeCategory:'');renderBranchDetailSummary();loadBranchRegistrationControl();}}
 function findBranchOverride(registration,branch){var map=(registration&&registration.branchOverrides)||{},target=String(branch||'').trim().toLowerCase();var keys=Object.keys(map);for(var i=0;i<keys.length;i++){var item=map[keys[i]]||{};if(String(item.branch||'').trim().toLowerCase()===target||prettyBranch(item.branch||'').toLowerCase()===prettyBranch(branch).toLowerCase())return item;}return null;}
