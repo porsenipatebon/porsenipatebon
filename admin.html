@@ -538,8 +538,20 @@ function renderTable(){
  $('searchInput').placeholder=isKont?'Cari nama kontingen, nomor registrasi, atau ketua…':'Cari nama kontingen, nomor registrasi, peserta, cabang, atau kategori…';
  $('recordsHeader').innerHTML=isKont?'<th>Nama Kontingen / Registrasi</th><th>Ketua Kontingen</th><th>Tanggal Pendaftaran</th><th>Status Verifikasi</th><th>Aksi</th>':'<th>Nama Kontingen / Registrasi</th><th>Cabang Lomba</th><th>Kategori</th><th>Jumlah Peserta</th><th>Status Verifikasi</th><th>Aksi</th>';
  var allRows=records(),rows=allRows.filter(function(r){var hay=(isKont?[r.nama,r.nomor,r.ketua,r.email,r.waKetua]:[r.nama,r.nomor,r.cabang,r.kategori,r.peserta,r.catatan]).join(' ').toLowerCase();return (!q||hay.indexOf(q)>=0)&&(!st||r.status===st)&&(!selectedCategory||r.type==='pending-cabang'||String(r.kategori||'').trim()===selectedCategory)&&(!activeCategory||isKont||normalizeChoiceText(r.kategori)===normalizeChoiceText(activeCategory))&&(isKont||!activeBranch||String(r.cabang||'').trim().toLowerCase()===String(activeBranch).trim().toLowerCase()||prettyBranch(r.cabang).toLowerCase()===prettyBranch(activeBranch).toLowerCase());});
- /* Data Cabang Lomba dapat difilter per kategori atau ditampilkan semua; urutan utama kategori, lalu cabang dan kontingen. */
- if(!isKont){rows.sort(function(a,b){var cat=String(a.kategori||'').trim().localeCompare(String(b.kategori||'').trim(),'id',{sensitivity:'base',numeric:true});if(cat)return cat;var c=String(a.cabang||'').trim().localeCompare(String(b.cabang||'').trim(),'id',{sensitivity:'base',numeric:true});if(c)return c;var name=String(a.nama||'').trim().localeCompare(String(b.nama||'').trim(),'id',{sensitivity:'base',numeric:true});if(name)return name;return String(a.nomor||'').localeCompare(String(b.nomor||''),'id',{numeric:true});});}
+ /* Data Cabang Lomba: kontingen yang sudah mengumpulkan selalu tampil lebih dahulu.
+    Kontingen yang belum mengumpulkan diletakkan setelahnya; masing-masing kelompok A-Z. */
+ if(!isKont){rows.sort(function(a,b){
+  var aMissing=a.type==='pending-cabang'||String(a.status||'').trim()==='Belum Mengumpulkan';
+  var bMissing=b.type==='pending-cabang'||String(b.status||'').trim()==='Belum Mengumpulkan';
+  if(aMissing!==bMissing)return aMissing?1:-1;
+  var name=String(a.nama||'').trim().localeCompare(String(b.nama||'').trim(),'id',{sensitivity:'base',numeric:true});
+  if(name)return name;
+  var nomor=String(a.nomor||'').localeCompare(String(b.nomor||''),'id',{numeric:true});
+  if(nomor)return nomor;
+  var cat=String(a.kategori||'').trim().localeCompare(String(b.kategori||'').trim(),'id',{sensitivity:'base',numeric:true});
+  if(cat)return cat;
+  return String(a.cabang||'').trim().localeCompare(String(b.cabang||'').trim(),'id',{sensitivity:'base',numeric:true});
+ });}
  var pageCount=Math.max(1,Math.ceil(rows.length/pageSize));currentPage=Math.min(Math.max(1,currentPage),pageCount);
  var start=(currentPage-1)*pageSize,pageRows=rows.slice(start,start+pageSize);
  $('tableBody').innerHTML=pageRows.length?pageRows.map(function(r){var cells=isKont?'<td><div class="namecell">'+esc(r.nama)+'</div><div class="subcell">'+esc(r.nomor||'Nomor registrasi belum tersedia')+'</div></td><td>'+esc(r.ketua||'-')+'</td><td>'+esc(r.waktu||'-')+'</td>':'<td><div class="namecell">'+esc(r.nama)+'</div><div class="subcell">'+esc(r.nomor||'Nomor registrasi belum tersedia')+'</div></td><td>'+esc(prettyBranch(r.cabang)||'-')+'</td><td>'+esc(prettyCategory(r.cabang,r.kategori)||'-')+'</td><td>'+esc(r.jumlahPeserta||parseParticipantNames(r.peserta).length||'-')+'</td>';return '<tr>'+cells+'<td><span class="status '+statusClass(r.status)+'">'+esc(r.status||'Menunggu Verifikasi')+'</span></td><td>'+(r.type==='pending-cabang'?'<span class="muted" style="font-size:11px">Belum ada formulir</span>':'<button class="openbtn" data-open="'+esc(r.type)+'|'+r.rowNumber+'">Kelola →</button>')+'</td></tr>';}).join(''):'<tr><td colspan="6" class="empty">Tidak ada data pada panel '+(isKont?'kontingen':'cabang lomba')+' yang cocok.</td></tr>';
