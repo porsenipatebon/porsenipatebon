@@ -369,7 +369,7 @@ function callWithTimeout(payload,ms){return new Promise(function(resolve,reject)
 function toast(message){$('toast').textContent=message;$('toast').classList.remove('hidden');setTimeout(function(){$('toast').classList.add('hidden');},3600);}
 function showLogin(){$('appView').classList.add('hidden');$('loginView').classList.remove('hidden');$('password').focus();}
 function showApp(){$('loginView').classList.add('hidden');$('appView').classList.remove('hidden');$('adminIdentity').textContent='PETUGAS: '+user.toUpperCase();var resetPanel=$('resetRegistrationPanel');if(resetPanel)resetPanel.classList.toggle('hidden',user!=='Tyo');var devopsNav=$('devopsNav');if(devopsNav)devopsNav.classList.toggle('hidden',user!=='Tyo');if($('devopsPanel'))$('devopsPanel').classList.add('hidden');}
-function login(e){e.preventDefault();var btn=$('loginBtn');btn.disabled=true;btn.textContent='Memeriksa akses…';$('loginError').classList.add('hidden');call({action:'admin_login',user:$('adminUser').value,password:$('password').value}).then(function(j){token=j.token;user=j.user||$('adminUser').value;sessionStorage.setItem('porseni_admin_token',token);sessionStorage.setItem('porseni_admin_user',user);$('password').value='';showApp();btn.disabled=false;btn.textContent='Masuk ke Portal Panitia';/* Autentikasi selesai: pemuatan dashboard berjalan terpisah agar login tidak menunggu seluruh data. */loadData();}).catch(function(err){$('loginError').textContent=err.message;$('loginError').classList.remove('hidden');btn.disabled=false;btn.textContent='Masuk ke Portal Panitia';});}
+function login(e){e.preventDefault();var btn=$('loginBtn');btn.disabled=true;btn.textContent='Memeriksa akses…';$('loginError').classList.add('hidden');call({action:'admin_login',user:$('adminUser').value,password:$('password').value}).then(function(j){token=j.token;user=j.user||$('adminUser').value;sessionStorage.setItem('porseni_admin_token',token);sessionStorage.setItem('porseni_admin_user',user);$('password').value='';showApp();return loadData();}).catch(function(err){$('loginError').textContent=err.message;$('loginError').classList.remove('hidden');}).finally(function(){btn.disabled=false;btn.textContent='Masuk ke Portal Panitia';});}
 function logout(){var old=token;token='';user='';sessionStorage.removeItem('porseni_admin_token');sessionStorage.removeItem('porseni_admin_user');call({action:'admin_logout',token:old}).catch(function(){}).finally(showLogin);}
 var loadDataPromise=null;function loadData(){
  if(loadDataPromise)return loadDataPromise;
@@ -446,13 +446,18 @@ function selectedBranchChoices(value){
 function branchMatchesSelection(value,branch){var target=normalizeChoiceText(branch);return selectedBranchChoices(value).some(function(x){return normalizeChoiceText(x.branch)===target;});}
 function categoryMatchesSelection(value,branch,category){var b=normalizeChoiceText(branch),c=normalizeChoiceText(category);return selectedBranchChoices(value).some(function(x){return normalizeChoiceText(x.branch)===b&&normalizeChoiceText(x.category)===c;});}
 function contingentKey(r){return String(r.nomor||r.recordId||r.nama||'').trim().toLowerCase();}
+function sameContingent(a,b){
+ var an=normalizeChoiceText(a&&a.nomor),bn=normalizeChoiceText(b&&b.nomor);
+ if(an&&bn&&an===bn)return true;
+ var aa=normalizeChoiceText(a&&a.nama),bb=normalizeChoiceText(b&&b.nama);
+ return !!(aa&&bb&&aa===bb);
+}
 function categoryStats(branch,category){
  var selected=(data.kontingen||[]).filter(function(r){return r.status==='Terverifikasi'&&categoryMatchesSelection(r.cabang,branch,category);});
  var submitted=(data.cabang||[]).filter(function(r){return normalizeChoiceText(r.cabang)===normalizeChoiceText(branch)&&normalizeChoiceText(r.kategori)===normalizeChoiceText(category);});
- var byKey={};
- selected.forEach(function(r){var k=contingentKey(r);if(k)byKey[k]={name:r.nama,nomor:r.nomor,submitted:false,statuses:[]};});
- submitted.forEach(function(r){var k=contingentKey(r);if(!k||!byKey[k])return;byKey[k].submitted=true;byKey[k].statuses.push(String(r.status||'Menunggu Verifikasi'));});
- var entries=Object.keys(byKey).map(function(k){return byKey[k];}),sent=entries.filter(function(x){return x.submitted;}),verified=0,waiting=0,revision=0,rejected=0;
+ var entries=selected.map(function(r){return {record:r,submitted:false,statuses:[]};});
+ submitted.forEach(function(r){var entry=entries.filter(function(x){return sameContingent(x.record,r);})[0];if(!entry)return;entry.submitted=true;entry.statuses.push(String(r.status||'Menunggu Verifikasi'));});
+ var sent=entries.filter(function(x){return x.submitted;}),verified=0,waiting=0,revision=0,rejected=0;
  sent.forEach(function(x){var a=x.statuses;if(a.length&&a.every(function(v){return v==='Terverifikasi';}))verified++;else if(a.indexOf('Ditolak')>=0)rejected++;else if(a.indexOf('Perlu Revisi')>=0)revision++;else waiting++;});
  return {selected:entries.length,submitted:sent.length,missing:entries.length-sent.length,verified:verified,waiting:waiting,revision:revision,rejected:rejected};
 }
@@ -529,7 +534,7 @@ function renderBranchRegistrationControl(registration){
 }
 function loadBranchRegistrationControl(){if(!activeBranch)return;call({action:'admin_get_registration_controls',token:token}).then(function(j){if(tab==='cabang'&&activeBranch)renderBranchRegistrationControl(j.registration);}).catch(function(e){$('branchRegistrationStatus').textContent='Gagal memuat status: '+e.message;});}
 function setBranchRegistrationControl(state){if(!activeBranch)return;var label=prettyBranch(activeBranch),question=state==='open'?'Buka pendaftaran '+label+' secara manual? Tanggal otomatis akan diabaikan untuk cabang ini.':state==='closed'?'Tutup pendaftaran '+label+'? Kontingen tidak dapat mengirim pendaftaran baru untuk cabang ini.':'Kembalikan '+label+' agar mengikuti jadwal dan kontrol global?';if(!window.confirm(question))return;var ids=['branchOpenManual','branchCloseManual','branchFollowSchedule'];ids.forEach(function(id){$(id).disabled=true;});call({action:'admin_set_branch_registration_control',token:token,cabang:activeBranch,state:state}).then(function(j){toast(j.message);renderBranchRegistrationControl(j.registration);}).catch(function(e){toast(e.message);}).finally(function(){ids.forEach(function(id){$(id).disabled=false;});});}
-function records(){if(tab==='kontingen')return (data.kontingen||[]).filter(function(r){return r.type==='kontingen';});if(tab==='cabang'){var submitted=(data.cabang||[]).filter(function(r){return r.type==='cabang';});if(!activeBranch)return submitted;submitted=submitted.filter(function(r){return normalizeChoiceText(r.cabang)===normalizeChoiceText(activeBranch)&&(!activeCategory||normalizeChoiceText(r.kategori)===normalizeChoiceText(activeCategory));});var present={};submitted.forEach(function(r){present[contingentKey(r)]=true;});var missing=(data.kontingen||[]).filter(function(r){var k=contingentKey(r);return k&&r.status==='Terverifikasi'&&(!activeCategory?branchMatchesSelection(r.cabang,activeBranch):categoryMatchesSelection(r.cabang,activeBranch,activeCategory))&&!present[k];}).map(function(r){return {type:'pending-cabang',nama:r.nama,nomor:r.nomor,waktu:r.waktu,status:'Belum Mengumpulkan',cabang:activeBranch,kategori:activeCategory||'-',jumlahPeserta:'-',peserta:'',rowNumber:0};});return submitted.concat(missing);}return [];}
+function records(){if(tab==='kontingen')return (data.kontingen||[]).filter(function(r){return r.type==='kontingen';});if(tab==='cabang'){var submitted=(data.cabang||[]).filter(function(r){return r.type==='cabang';});if(!activeBranch)return submitted;submitted=submitted.filter(function(r){return normalizeChoiceText(r.cabang)===normalizeChoiceText(activeBranch)&&(!activeCategory||normalizeChoiceText(r.kategori)===normalizeChoiceText(activeCategory));});var missing=(data.kontingen||[]).filter(function(r){return r.status==='Terverifikasi'&&(!activeCategory?branchMatchesSelection(r.cabang,activeBranch):categoryMatchesSelection(r.cabang,activeBranch,activeCategory))&&!submitted.some(function(x){return sameContingent(r,x);});}).map(function(r){return {type:'pending-cabang',nama:r.nama,nomor:r.nomor,waktu:r.waktu,status:'Belum Mengumpulkan',cabang:activeBranch,kategori:activeCategory||'-',jumlahPeserta:'-',peserta:'',rowNumber:0};});return submitted.concat(missing);}return [];}
 function statusClass(s){return s==='Terverifikasi'?'ok':s==='Perlu Revisi'?'revise':s==='Ditolak'?'no':'wait';}
 function renderTable(){
  var q=$('searchInput').value.trim().toLowerCase(),st=$('statusFilter').value,isKont=tab==='kontingen',categoryFilter=$('categoryFilter');
@@ -538,20 +543,8 @@ function renderTable(){
  $('searchInput').placeholder=isKont?'Cari nama kontingen, nomor registrasi, atau ketua…':'Cari nama kontingen, nomor registrasi, peserta, cabang, atau kategori…';
  $('recordsHeader').innerHTML=isKont?'<th>Nama Kontingen / Registrasi</th><th>Ketua Kontingen</th><th>Tanggal Pendaftaran</th><th>Status Verifikasi</th><th>Aksi</th>':'<th>Nama Kontingen / Registrasi</th><th>Cabang Lomba</th><th>Kategori</th><th>Jumlah Peserta</th><th>Status Verifikasi</th><th>Aksi</th>';
  var allRows=records(),rows=allRows.filter(function(r){var hay=(isKont?[r.nama,r.nomor,r.ketua,r.email,r.waKetua]:[r.nama,r.nomor,r.cabang,r.kategori,r.peserta,r.catatan]).join(' ').toLowerCase();return (!q||hay.indexOf(q)>=0)&&(!st||r.status===st)&&(!selectedCategory||r.type==='pending-cabang'||String(r.kategori||'').trim()===selectedCategory)&&(!activeCategory||isKont||normalizeChoiceText(r.kategori)===normalizeChoiceText(activeCategory))&&(isKont||!activeBranch||String(r.cabang||'').trim().toLowerCase()===String(activeBranch).trim().toLowerCase()||prettyBranch(r.cabang).toLowerCase()===prettyBranch(activeBranch).toLowerCase());});
- /* Data Cabang Lomba: kontingen yang sudah mengumpulkan selalu tampil lebih dahulu.
-    Kontingen yang belum mengumpulkan diletakkan setelahnya; masing-masing kelompok A-Z. */
- if(!isKont){rows.sort(function(a,b){
-  var aMissing=a.type==='pending-cabang'||String(a.status||'').trim()==='Belum Mengumpulkan';
-  var bMissing=b.type==='pending-cabang'||String(b.status||'').trim()==='Belum Mengumpulkan';
-  if(aMissing!==bMissing)return aMissing?1:-1;
-  var name=String(a.nama||'').trim().localeCompare(String(b.nama||'').trim(),'id',{sensitivity:'base',numeric:true});
-  if(name)return name;
-  var nomor=String(a.nomor||'').localeCompare(String(b.nomor||''),'id',{numeric:true});
-  if(nomor)return nomor;
-  var cat=String(a.kategori||'').trim().localeCompare(String(b.kategori||'').trim(),'id',{sensitivity:'base',numeric:true});
-  if(cat)return cat;
-  return String(a.cabang||'').trim().localeCompare(String(b.cabang||'').trim(),'id',{sensitivity:'base',numeric:true});
- });}
+ /* Data Cabang Lomba dapat difilter per kategori atau ditampilkan semua; urutan utama kategori, lalu cabang dan kontingen. */
+ if(!isKont){rows.sort(function(a,b){var cat=String(a.kategori||'').trim().localeCompare(String(b.kategori||'').trim(),'id',{sensitivity:'base',numeric:true});if(cat)return cat;var c=String(a.cabang||'').trim().localeCompare(String(b.cabang||'').trim(),'id',{sensitivity:'base',numeric:true});if(c)return c;var name=String(a.nama||'').trim().localeCompare(String(b.nama||'').trim(),'id',{sensitivity:'base',numeric:true});if(name)return name;return String(a.nomor||'').localeCompare(String(b.nomor||''),'id',{numeric:true});});}
  var pageCount=Math.max(1,Math.ceil(rows.length/pageSize));currentPage=Math.min(Math.max(1,currentPage),pageCount);
  var start=(currentPage-1)*pageSize,pageRows=rows.slice(start,start+pageSize);
  $('tableBody').innerHTML=pageRows.length?pageRows.map(function(r){var cells=isKont?'<td><div class="namecell">'+esc(r.nama)+'</div><div class="subcell">'+esc(r.nomor||'Nomor registrasi belum tersedia')+'</div></td><td>'+esc(r.ketua||'-')+'</td><td>'+esc(r.waktu||'-')+'</td>':'<td><div class="namecell">'+esc(r.nama)+'</div><div class="subcell">'+esc(r.nomor||'Nomor registrasi belum tersedia')+'</div></td><td>'+esc(prettyBranch(r.cabang)||'-')+'</td><td>'+esc(prettyCategory(r.cabang,r.kategori)||'-')+'</td><td>'+esc(r.jumlahPeserta||parseParticipantNames(r.peserta).length||'-')+'</td>';return '<tr>'+cells+'<td><span class="status '+statusClass(r.status)+'">'+esc(r.status||'Menunggu Verifikasi')+'</span></td><td>'+(r.type==='pending-cabang'?'<span class="muted" style="font-size:11px">Belum ada formulir</span>':'<button class="openbtn" data-open="'+esc(r.type)+'|'+r.rowNumber+'">Kelola →</button>')+'</td></tr>';}).join(''):'<tr><td colspan="6" class="empty">Tidak ada data pada panel '+(isKont?'kontingen':'cabang lomba')+' yang cocok.</td></tr>';
