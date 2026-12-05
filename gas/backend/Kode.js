@@ -634,6 +634,23 @@ function requireContingentSession_(token){
 function contingentLogout_(token){token=String(token||'');if(/^[a-f0-9]{64}$/.test(token))CacheService.getScriptCache().remove('cont_session_'+token);return {ok:true};}
 
 function doGet(){return out({ok:true,info:'PORSENI 2026 form endpoint',backendVersion:'PORSENI-2026-EMAIL-V45-20261122',pinMaxAttempts:PIN_MAX_ATTEMPTS,pinLockMinutes:PIN_LOCK_MS/60000,contingentSessionSeconds:CONTINGENT_SESSION_SECONDS});}
+/* ===== BAGAN BADMINTON PORSENI 2026 ===== */
+function badmintonInitial_(){
+ var names=[['Pidodo Kulon','SMK NU 4'],['Bangunrejo','Tambak Rejo'],['Jambearum 1','Kebonharjo 2'],['Lanji','Jambearum 2'],['Kebonharjo 1','Wonosari'],['Margosari','Sukolilan'],['Kumpulrejo','STIK'],['Bangunsari','Purwosari']];
+ var matches=names.map(function(a,i){return {id:'M'+(i+1),round:'Babak 16 Besar',a:a[0],b:a[1],scoreA:'',scoreB:'',winner:''};});
+ for(var i=1;i<=4;i++)matches.push({id:'QF'+i,round:'Quarter Final',a:'Pemenang M'+(i*2-1),b:'Pemenang M'+(i*2),scoreA:'',scoreB:'',winner:''});
+ matches.push({id:'SF1',round:'Semi Final',a:'Pemenang QF1',b:'Pemenang QF2',scoreA:'',scoreB:'',winner:''});
+ matches.push({id:'SF2',round:'Semi Final',a:'Pemenang QF3',b:'Pemenang QF4',scoreA:'',scoreB:'',winner:''});
+ matches.push({id:'JUARA3',round:'Perebutan Juara 3',a:'Kalah SF1',b:'Kalah SF2',scoreA:'',scoreB:'',winner:''});
+ matches.push({id:'FINAL',round:'Final',a:'Pemenang SF1',b:'Pemenang SF2',scoreA:'',scoreB:'',winner:''});
+ return {event:'PORSENI 2026',branch:'Badminton',participants:16,matches:matches,updatedAt:'',updatedBy:''};
+}
+function badmintonSheet_(){var ss=SpreadsheetApp.getActiveSpreadsheet(),sh=ss.getSheetByName('Bagan Badminton');if(!sh){sh=ss.insertSheet('Bagan Badminton');sh.getRange(1,1,1,2).setValues([['Kunci','Data JSON']]);sh.setFrozenRows(1);}return sh;}
+function getBadmintonBracket_(){var sh=badmintonSheet_();if(sh.getLastRow()<2)return badmintonInitial_();try{return JSON.parse(sh.getRange(2,2).getValue())||badmintonInitial_();}catch(e){return badmintonInitial_();}}
+function saveBadmintonBracket_(data){var sh=badmintonSheet_();var row=[['BADMINTON',JSON.stringify(data)]];if(sh.getLastRow()<2)sh.getRange(2,1,1,2).setValues(row);else sh.getRange(2,1,1,2).setValues(row);}
+function adminGetBadmintonBracket_(token){requireAdmin_(token);return {ok:true,data:getBadmintonBracket_()};}
+function adminSaveBadmintonMatch_(d){var admin=requireAdmin_(d.token),lock=LockService.getScriptLock();lock.waitLock(15000);try{var data=getBadmintonBracket_(),m=data.matches.filter(function(x){return x.id===String(d.matchId||'');})[0];if(!m)throw new Error('Pertandingan tidak ditemukan.');var a=String(d.scoreA==null?'':d.scoreA).trim(),b=String(d.scoreB==null?'':d.scoreB).trim(),winner=String(d.winner||'').trim();if(!winner){m.winner='';}else if(winner!==m.a&&winner!==m.b)throw new Error('Pemenang harus salah satu peserta pertandingan.');else{m.winner=winner;}m.scoreA=a;m.scoreB=b;data.updatedAt=Utilities.formatDate(new Date(),perfTz_(),'dd-MM-yyyy HH:mm:ss');data.updatedBy=admin.user;saveBadmintonBracket_(data);return {ok:true,data:data,message:'Hasil '+m.id+' berhasil disimpan.'};}finally{lock.releaseLock();}}
+
 function doPost(e){
  var lock,d=null,stage='baca_request';
  try{
@@ -661,6 +678,9 @@ function doPost(e){
   if(d.action==='admin_delete_file')return out(adminDeleteFile_(d));
   if(d.action==='admin_delete_record')return out(adminDeleteRecord_(d));
   if(d.action==='admin_allow_reregistration')return out(adminAllowReregistration_(d));
+  if(d.action==='public_badminton_bracket')return out({ok:true,data:getBadmintonBracket_()});
+  if(d.action==='admin_get_badminton_bracket')return out(adminGetBadmintonBracket_(d.token));
+  if(d.action==='admin_save_badminton_match')return out(adminSaveBadmintonMatch_(d));
   if(d.action==='admin_get_results')return out(adminGetResults_(d.token));
   if(d.action==='admin_save_result')return out(adminSaveResult_(d));
   if(d.action==='admin_delete_result')return out(adminDeleteResult_(d));
