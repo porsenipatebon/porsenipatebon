@@ -3002,7 +3002,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{
 <p class="tag">“Unitas Ad Gloriam”</p>
 </div>
 </div>
-</header>
+</header><section class="r10-home-shortcuts" style="max-width:1180px;margin:18px auto;padding:0 16px"><div class="r10-shortcuts"><a href="#info">ℹ️ Info PORSENI<small>Timeline, lokasi, jadwal, rundown, denah</small></a><a href="#dokumen">📁 Dokumen<small>Unduh dokumen dan petunjuk kegiatan</small></a><a href="#hasil">🏆 Hasil Pertandingan<small>Bagan, skor, dan hasil kejuaraan</small></a><a href="#portal-kontingen">🔐 Portal Kontingen<small>Masuk menggunakan nama dan PIN</small></a></div></section>
 <section class="news-home" id="kabar-porseni"><div class="news-top"><div><span class="timeline-kicker">UPDATE TERKINI</span><h2>KABAR PORSENI</h2><p>Berita, pengumuman, dan perkembangan terbaru PORSENI 2026.</p></div><a class="news-all" href="#berita">Lihat Semua Berita <span aria-hidden="true">→</span></a></div><div class="news-slider" id="public-news-list" aria-live="polite"><p class="news-empty">Memuat kabar PORSENI…</p></div></section>
 <div class="sec">APA ITU PORSENI?</div>
 <div class="about">
@@ -3143,6 +3143,10 @@ a:focus-visible,button:focus-visible,summary:focus-visible{
 <div class="rekap" id="rekap"></div>
 <div class="sub">HASIL KEJUARAAN CABANG LOMBA</div>
 <div class="championship-detail" id="hasil-perlombaan"></div>
+<section id="badminton-public" style="max-width:1180px;margin:28px auto 12px;padding:18px 12px;clear:both"><div style="background:#0b2d72;color:white;border-radius:14px;padding:18px"><div style="font-size:11px;letter-spacing:1.5px;opacity:.85">BAGAN PERTANDINGAN</div><h2 style="margin:5px 0;font-size:24px">Badminton · PORSENI 2026</h2><p style="margin:0;font-size:13px;opacity:.9">16 peserta · GOR SBR Purin · Minggu, 6 Desember 2026</p></div><div id="badminton-public-content" style="padding-top:12px">Memuat bagan pertandingan…</div></section>
+<script>
+(function(){var api='https://script.google.com/macros/s/AKfycbxkIioAhO7UwoVjpRr_i8yULRzvTa7YIcvPSVuvoI6bBscIEyWP-vCYEgx7ff34GdcX/exec';function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}function resolve(d,r){if(r.indexOf('Pemenang ')===0){var m=d.matches.find(function(x){return x.id===r.slice(9)});return m&&m.winner?m.winner:r;}if(r.indexOf('Kalah ')===0){var m=d.matches.find(function(x){return x.id===r.slice(6)});return m&&m.winner?(m.winner===m.a?m.b:m.a):r;}return r;}fetch(api,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'public_badminton_bracket'})}).then(function(r){return r.json()}).then(function(j){if(!j.ok)throw Error(j.error||'Gagal memuat');var d=j.data,groups=['Babak 16 Besar','Quarter Final','Semi Final','Perebutan Juara 3','Final'];document.getElementById('badminton-public-content').innerHTML=groups.map(function(g){var ms=d.matches.filter(function(m){return m.round===g});return '<div style="margin:18px 0"><h3 style="color:#0b2d72">'+g+'</h3><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px">'+ms.map(function(m){var a=resolve(d,m.a),b=resolve(d,m.b);return '<div style="border:1px solid #dbe3ef;border-radius:10px;padding:12px;background:#fff"><b>'+m.id+'</b><div style="padding:8px 0">'+esc(a)+' <b>vs</b> '+esc(b)+'</div><div style="font-size:12px;color:#475569">Skor: '+(m.scoreA!==''?esc(m.scoreA):'—')+' : '+(m.scoreB!==''?esc(m.scoreB):'—')+'</div><div style="font-size:12px;color:#0b7a52;margin-top:5px">'+(m.winner?'Pemenang: '+esc(m.winner):'Belum dimainkan')+'</div></div>';}).join('')+'</div></div>';}).join('')+'<p style="font-size:11px;color:#64748b">'+(d.updatedAt?'Pembaruan: '+esc(d.updatedAt)+' · '+esc(d.updatedBy):'Bagan resmi panitia')+'</p>';}).catch(function(e){document.getElementById('badminton-public-content').textContent='Bagan belum dapat dimuat: '+e.message;});})();
+</script>
 <div class="championship-print-action"><a class="btn" hidden="" href="#" id="download-championship">⬇ Unduh PDF Hasil Resmi PORSENI 2026</a><p class="hint" id="print-championship-note">PDF resmi dapat diunduh setelah juara umum difinalisasi oleh admin.</p></div>
 <section aria-hidden="true" hidden="" id="championship-print"></section>
 <div class="sec">NARAHUBUNG RESMI PANITIA</div>
@@ -5373,10 +5377,104 @@ body.portal-logged-in .nav-register,body.portal-logged-in .portal-register-promp
 })();
 </script>
 
-<section id="badminton-public" style="max-width:1180px;margin:32px auto;padding:22px 16px"><div style="background:#0b2d72;color:white;border-radius:14px;padding:18px"><div style="font-size:11px;letter-spacing:1.5px;opacity:.85">BAGAN PERTANDINGAN</div><h2 style="margin:5px 0;font-size:24px">Badminton · PORSENI 2026</h2><p style="margin:0;font-size:13px;opacity:.9">16 peserta · GOR SBR Purin · Minggu, 6 Desember 2026</p></div><div id="badminton-public-content" style="padding-top:12px">Memuat bagan pertandingan…</div></section>
-<script>
-(function(){var api='https://script.google.com/macros/s/AKfycbxkIioAhO7UwoVjpRr_i8yULRzvTa7YIcvPSVuvoI6bBscIEyWP-vCYEgx7ff34GdcX/exec';function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}function resolve(d,r){if(r.indexOf('Pemenang ')===0){var m=d.matches.find(function(x){return x.id===r.slice(9)});return m&&m.winner?m.winner:r;}if(r.indexOf('Kalah ')===0){var m=d.matches.find(function(x){return x.id===r.slice(6)});return m&&m.winner?(m.winner===m.a?m.b:m.a):r;}return r;}fetch(api,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'public_badminton_bracket'})}).then(function(r){return r.json()}).then(function(j){if(!j.ok)throw Error(j.error||'Gagal memuat');var d=j.data,groups=['Babak 16 Besar','Quarter Final','Semi Final','Perebutan Juara 3','Final'];document.getElementById('badminton-public-content').innerHTML=groups.map(function(g){var ms=d.matches.filter(function(m){return m.round===g});return '<div style="margin:18px 0"><h3 style="color:#0b2d72">'+g+'</h3><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px">'+ms.map(function(m){var a=resolve(d,m.a),b=resolve(d,m.b);return '<div style="border:1px solid #dbe3ef;border-radius:10px;padding:12px;background:#fff"><b>'+m.id+'</b><div style="padding:8px 0">'+esc(a)+' <b>vs</b> '+esc(b)+'</div><div style="font-size:12px;color:#475569">Skor: '+(m.scoreA!==''?esc(m.scoreA):'—')+' : '+(m.scoreB!==''?esc(m.scoreB):'—')+'</div><div style="font-size:12px;color:#0b7a52;margin-top:5px">'+(m.winner?'Pemenang: '+esc(m.winner):'Belum dimainkan')+'</div></div>';}).join('')+'</div></div>';}).join('')+'<p style="font-size:11px;color:#64748b">'+(d.updatedAt?'Pembaruan: '+esc(d.updatedAt)+' · '+esc(d.updatedBy):'Bagan resmi panitia')+'</p>';}).catch(function(e){document.getElementById('badminton-public-content').textContent='Bagan belum dapat dimuat: '+e.message;});})();
-</script>
 
+
+
+<style id="porseni-revisi10-navigation">
+:root{--r10-navy:#0b2d72;--r10-blue:#0a63c9;--r10-sky:#12a9e8}
+#r10-info[hidden],#r10-docs[hidden],#r10-results[hidden]{display:none!important}\n#r10-nav{position:fixed;z-index:99999;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:rgba(255,255,255,.97);border-top:1px solid #dce5f3;box-shadow:0 -6px 24px rgba(11,45,114,.12);backdrop-filter:blur(12px)}
+#r10-nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none;color:#61718d;font-size:10px;font-weight:800;min-height:46px;border-radius:12px}
+#r10-nav a span{font-size:19px;line-height:1.1}#r10-nav a.active{color:var(--r10-navy);background:#edf4ff}
+body{padding-bottom:82px!important}
+.r10-page{max-width:1180px;margin:0 auto;padding:24px 18px 110px;background:#f7faff;min-height:65vh}
+.r10-hero{background:linear-gradient(135deg,#0b2d72,#0a63c9);color:#fff;border-radius:22px;padding:25px;margin-bottom:20px;box-shadow:0 12px 32px rgba(11,45,114,.16)}
+.r10-hero .eyebrow{font-size:11px;letter-spacing:1.6px;font-weight:800;opacity:.8}.r10-hero h1{font-size:clamp(25px,4vw,38px);margin:8px 0}.r10-hero p{margin:0;line-height:1.65;opacity:.92}
+.r10-section{background:#fff;border:1px solid #e3eaf5;border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 5px 18px rgba(11,45,114,.045)}
+.r10-section h2{font-size:18px;color:#0b2d72;margin:0 0 8px}.r10-section p{color:#61718d;line-height:1.6}
+.r10-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.r10-shortcuts a{padding:15px;background:#fff;border:1px solid #e3eaf5;border-radius:15px;text-decoration:none;color:#0b2d72;font-weight:800}
+.r10-shortcuts small{display:block;color:#71809a;font-weight:500;margin-top:4px}
+.r10-page .back{display:inline-block;margin-bottom:12px}
+@media(min-width:900px){#r10-nav{left:50%;right:auto;transform:translateX(-50%);width:min(620px,90vw);border:1px solid #dce5f3;border-radius:18px;bottom:16px}.r10-page{padding-bottom:120px}}
+@media(max-width:480px){.r10-page{padding:18px 13px 105px}.r10-hero{padding:20px}.r10-shortcuts{grid-template-columns:1fr}}
+</style>
+<nav id="r10-nav" aria-label="Navigasi utama PORSENI">
+<a href="#beranda" data-r10="beranda"><span>⌂</span>Beranda</a>
+<a href="#info" data-r10="info"><span>ℹ</span>Info</a>
+<a href="#dokumen" data-r10="dokumen"><span>▤</span>Dokumen</a>
+<a href="#hasil" data-r10="hasil"><span>🏆</span>Hasil</a>
+<a href="#portal-kontingen" data-r10="portal"><span>🔐</span>Portal</a>
+</nav>
+<section class="r10-page" id="r10-info" hidden>
+<a class="back" href="#beranda">‹ Kembali ke Beranda</a>
+<header class="r10-hero"><span class="eyebrow">PUSAT INFORMASI</span><h1>Info PORSENI 2026</h1><p>Seluruh informasi teknis pelaksanaan PORSENI 2026 PAC IPNU-IPPNU Patebon.</p></header>
+<div class="r10-section"><h2>🗓️ Timeline PORSENI</h2><p>Rangkaian kegiatan dan tahapan menuju PORSENI 2026.</p><div id="r10-timeline-slot"></div></div>
+<div class="r10-section"><h2>📍 Lokasi & Jadwal Lomba</h2><p>Informasi tempat pelaksanaan, tanggal, dan jadwal masing-masing cabang lomba.</p><div id="r10-location-slot"></div></div>
+<div class="r10-section"><h2>🎤 Rundown Kegiatan</h2><p>Susunan acara dan agenda pelaksanaan kegiatan.</p><div id="r10-rundown-slot"></div></div>
+<div class="r10-section"><h2>🔢 Nomor Urut Peserta</h2><p>Nomor urut peserta dan hasil undian Technical Meeting sesuai publikasi resmi panitia.</p><a class="link reveal" href="#berkas-peserta"><span class="ic">📋</span><span class="t"><b>Nomor Urut Peserta</b><small>Lihat dokumen dan informasi nomor urut.</small></span><span class="arr">Lihat ›</span></a></div>
+<div class="r10-section"><h2>🧭 Denah Lokasi</h2><p>Denah lokasi kegiatan dan titik-titik penting pelaksanaan.</p><div id="r10-map-slot"></div></div>
+</section>
+<section class="r10-page" id="r10-docs" hidden>
+<a class="back" href="#beranda">‹ Kembali ke Beranda</a>
+<header class="r10-hero"><span class="eyebrow">PUSAT UNDUHAN</span><h1>Dokumen PORSENI</h1><p>Dokumen resmi, petunjuk teknis, dan berkas administrasi kontingen.</p></header>
+<div class="r10-section"><h2>📁 Dokumen Resmi & Kegiatan</h2><div id="r10-docs-slot"></div></div>
+<div class="r10-section"><h2>📝 Panduan Pendaftaran</h2><div id="r10-guide-slot"></div></div>
+</section>
+<section class="r10-page" id="r10-results" hidden>
+<a class="back" href="#beranda">‹ Kembali ke Beranda</a>
+<header class="r10-hero"><span class="eyebrow">PAPAN HASIL PERTANDINGAN</span><h1>Hasil & Kejuaraan</h1><p>Pantau bagan pertandingan, perkembangan skor, dan hasil kejuaraan PORSENI 2026.</p></header>
+<div class="r10-section"><h2>🏸 Bagan Pertandingan Badminton</h2><p>16 peserta · GOR SBR Purin · Minggu, 6 Desember 2026.</p><div id="r10-badminton-slot"></div></div>
+<div class="r10-section"><h2>🏅 Rekap Perolehan Juara</h2><div id="r10-podium-slot"></div><div id="r10-rekap-slot"></div></div>
+<div class="r10-section"><h2>📊 Hasil Kejuaraan Cabang Lomba</h2><div id="r10-champions-slot"></div></div>
+</section>
+<script id="porseni-revisi10-init">
+(function(){
+ var $=function(id){return document.getElementById(id)};
+ var originalShowView=window.showView;
+ var map={'#info':'r10-info','#dokumen':'r10-docs','#hasil':'r10-results'};
+ function move(id,slot){var el=$(id),to=$(slot);if(el&&to&&el.parentNode!==to)to.appendChild(el);}
+ function init(){
+  move('timeline-main','r10-timeline-slot');
+  move('denah-lokasi-porseni','r10-map-slot');
+  move('susunan-acara-puncak','r10-rundown-slot');
+  move('docs','r10-docs-slot');
+  move('panduan-pendaftaran','r10-guide-slot');
+  move('badminton-public','r10-badminton-slot');
+  move('podium','r10-podium-slot');
+  move('rekap','r10-rekap-slot');
+  move('hasil-perlombaan','r10-champions-slot');
+  // Move Info pages that are hidden until opened by existing controls into the Info hub.
+  document.querySelectorAll('#v-home .info-feature').forEach(function(el){
+    if(el.id==='susunan-acara-puncak')return;
+    var slot=$('r10-location-slot');if(slot)slot.appendChild(el);
+  });
+ }
+ function show(id){
+  if(map['#'+id])id=map['#'+id];
+  if(id==='r10-info'||id==='r10-docs'||id==='r10-results'){
+   if(typeof originalShowView==='function')originalShowView('v-home');
+   ['r10-info','r10-docs','r10-results'].forEach(function(x){var el=$(x);if(el)el.hidden=x!==id;});
+   document.querySelectorAll('#r10-nav a').forEach(function(a){a.classList.toggle('active',a.getAttribute('href')===(id==='r10-info'?'#info':id==='r10-docs'?'#dokumen':'#hasil'));});
+   window.scrollTo(0,0);return;
+  }
+  ['r10-info','r10-docs','r10-results'].forEach(function(x){var el=$(x);if(el)el.hidden=true;});
+  if(typeof originalShowView==='function')originalShowView(id);
+  document.querySelectorAll('#r10-nav a').forEach(function(a){a.classList.toggle('active',a.getAttribute('href')===(location.hash||'#beranda'));});
+ }
+ window.showView=show;
+ if(window.VIEWS){VIEWS['#info']='r10-info';VIEWS['#dokumen']='r10-docs';VIEWS['#hasil']='r10-results';}
+ // Ensure routes are refreshed with the new page map after all legacy listeners.
+ window.addEventListener('hashchange',function(){
+  var h=location.hash;
+  if(map[h]){show(map[h]);}
+  else if(h==='#beranda'||h==='' ){show('v-home');}
+  else if(h==='#portal-kontingen'){show('v-portal');}
+  else if(h==='#dokumen'||h==='#hasil'||h==='#info'){show(map[h]);}
+ });
+ init();
+ var h=location.hash;
+ if(map[h])show(map[h]);else if(h==='#beranda'||!h)show('v-home');
+})();
+</script>
 </body>
 </html>
