@@ -2974,6 +2974,24 @@ a:focus-visible,button:focus-visible,summary:focus-visible{
 }
 </style>
 
+<style id="revisi10-info-hub">
+.info-hub-intro{padding:8px 0 14px}.info-hub-intro p{color:#60718d;line-height:1.65;margin:8px 0 0}
+.info-hub-section{margin:18px 0;padding:18px;background:#fff;border:1px solid #e4ebf5;border-radius:16px;box-shadow:0 6px 20px rgba(11,45,114,.05)}
+.info-hub-section>.sec{margin-top:0!important}
+.info-hub-section .info-feature{margin-top:12px}
+@media(max-width:600px){.info-hub-section{padding:13px;margin:13px 0}}
+</style>
+<style id="revisi11-info-menu-cards">
+.info-hub-intro{padding:8px 0 18px}.info-hub-intro p{color:#60718d;line-height:1.65;margin:8px 0 0}
+.info-menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:8px 0 20px}
+.info-menu-card{appearance:none;width:100%;min-height:112px;display:flex;align-items:center;gap:14px;text-align:left;padding:18px;border:1px solid #dfe8f4;border-radius:17px;background:#fff;color:#12336b;text-decoration:none;box-shadow:0 7px 22px rgba(11,45,114,.06);cursor:pointer;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.info-menu-card:hover{transform:translateY(-2px);border-color:#8eb6eb;box-shadow:0 12px 26px rgba(11,45,114,.11)}
+.info-menu-icon{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border-radius:14px;background:#edf4ff;font-size:24px}
+.info-menu-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:6px}.info-menu-copy b{font-size:14px;letter-spacing:.35px}.info-menu-copy small{font-size:12px;line-height:1.5;color:#6b7c96;font-weight:400}
+.info-menu-arrow{font-size:25px;color:#3776c8}.info-detail-page{max-width:1180px;margin:0 auto}
+.info-back-button{display:inline-flex;align-items:center;gap:6px;border:1px solid #dce6f3;border-radius:10px;background:#f5f8fd;color:#17417c;padding:10px 14px;margin:4px 0 20px;font-weight:700;cursor:pointer}
+@media(max-width:650px){.info-menu-grid{grid-template-columns:1fr;gap:10px}.info-menu-card{min-height:92px;padding:14px}.info-menu-icon{width:42px;height:42px;flex-basis:42px;font-size:21px}.info-menu-copy b{font-size:13px}}
+</style>
 </head>
 <body>
 <i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i>
@@ -3002,7 +3020,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{
 <p class="tag">“Unitas Ad Gloriam”</p>
 </div>
 </div>
-</header><section class="r10-home-shortcuts" style="max-width:1180px;margin:18px auto;padding:0 16px"><div class="r10-shortcuts"><a href="#info">ℹ️ Info PORSENI<small>Timeline, lokasi, jadwal, rundown, denah</small></a><a href="#dokumen">📁 Dokumen<small>Unduh dokumen dan petunjuk kegiatan</small></a><a href="#hasil">🏆 Hasil Pertandingan<small>Bagan, skor, dan hasil kejuaraan</small></a><a href="#portal-kontingen">🔐 Portal Kontingen<small>Masuk menggunakan nama dan PIN</small></a></div></section>
+</header>
 <section class="news-home" id="kabar-porseni"><div class="news-top"><div><span class="timeline-kicker">UPDATE TERKINI</span><h2>KABAR PORSENI</h2><p>Berita, pengumuman, dan perkembangan terbaru PORSENI 2026.</p></div><a class="news-all" href="#berita">Lihat Semua Berita <span aria-hidden="true">→</span></a></div><div class="news-slider" id="public-news-list" aria-live="polite"><p class="news-empty">Memuat kabar PORSENI…</p></div></section>
 <div class="sec">APA ITU PORSENI?</div>
 <div class="about">
@@ -4421,8 +4439,53 @@ renderConnectedTimeline(document.getElementById('tl-duta'),dutaEntries);
    });
    if(actionGroup.children.length)homePanel.appendChild(actionGroup);
  }
+
+ /* REVISI 10: gabungkan informasi teknis ke halaman Info yang sebelumnya bernama Lokasi.
+    Semua elemen dipindahkan satu kali ke panel yang sudah disediakan sistem navigasi lama. */
+
+ var infoPanel=document.getElementById('desk-lokasi');
+ if(infoPanel){
+   var intro=document.createElement('div');
+   intro.className='info-hub-intro';
+   intro.innerHTML='<div class="sec">INFORMASI PESERTA PORSENI 2026</div><p>Pilih informasi yang ingin dibuka. Setiap menu memiliki halaman tersendiri agar lebih mudah dibaca.</p>';
+   /* Simpan konten lokasi asli, lalu jadikan halaman detail tersendiri. */
+   var detailSpecs=[
+     {id:'desk-info-lokasi',hash:'#info-lokasi',title:'JADWAL & LOKASI',icon:'📍',desc:'Informasi tempat pelaksanaan dan lokasi cabang lomba.'},
+     {id:'desk-info-timeline',hash:'#info-timeline',title:'TIMELINE & AGENDA',icon:'🗓️',desc:'Jadwal Road to PORSENI dan rangkaian kegiatan.' ,source:'roadto-porseni'},
+     {id:'desk-info-rundown',hash:'#info-rundown',title:'RUNDOWN KEGIATAN',icon:'🎤',desc:'Susunan acara PORSENI 2026 pada hari pelaksanaan.',source:'susunan-acara-puncak'},
+     {id:'desk-info-denah',hash:'#info-denah',title:'DENAH LOKASI',icon:'🗺️',desc:'Peta area dan titik lokasi kegiatan.',source:'denah-lokasi-porseni'}
+   ];
+   var pages={};
+   detailSpecs.forEach(function(spec){
+     var panel=document.createElement('section');
+     panel.className='desk-panel info-detail-page';
+     panel.id=spec.id;panel.dataset.panel=spec.id.replace('desk-','');
+     panel.innerHTML='<button type="button" class="info-back-button" data-open-info-home>‹ Kembali ke Informasi</button><div class="sec">'+spec.title+'</div>';
+     if(spec.source){
+       var content=document.getElementById(spec.source);
+       if(content){content.hidden=false;content.removeAttribute('hidden');panel.appendChild(content);}
+     }else{
+       /* Pindahkan konten lokasi lama, selain intro, ke halaman detail lokasi. */
+       Array.prototype.slice.call(infoPanel.children).forEach(function(node){
+         if(node!==intro)panel.appendChild(node);
+       });
+     }
+     home.appendChild(panel);pages[spec.id]=panel;
+   });
+   infoPanel.appendChild(intro);
+   var grid=document.createElement('div');grid.className='info-menu-grid';
+   detailSpecs.forEach(function(spec){
+     var card=document.createElement('button');card.type='button';card.className='info-menu-card';
+     card.setAttribute('data-open-info-page',spec.id);
+     card.innerHTML='<span class="info-menu-icon">'+spec.icon+'</span><span class="info-menu-copy"><b>'+spec.title+'</b><small>'+spec.desc+'</small></span><span class="info-menu-arrow">›</span>';
+     grid.appendChild(card);
+   });
+   var numberCard=document.createElement('a');numberCard.className='info-menu-card';numberCard.href='#berkas-peserta';
+   numberCard.innerHTML='<span class="info-menu-icon">🔢</span><span class="info-menu-copy"><b>NOMOR URUT PESERTA</b><small>Lihat nomor urut dan berkas peserta hasil Technical Meeting.</small></span><span class="info-menu-arrow">›</span>';
+   grid.appendChild(numberCard);infoPanel.appendChild(grid);
+ }
  var nav=document.createElement('nav');nav.className='desk-nav';nav.setAttribute('aria-label','Navigasi cepat');
- nav.innerHTML='<button type="button" data-target="desk-apa-itu-porseni"><span class="nav-ico" aria-hidden="true">⌂</span><span class="nav-label">Beranda</span></button><button type="button" data-target="desk-lokasi"><span class="nav-ico" aria-hidden="true">📍</span><span class="nav-label">Lokasi</span></button><button type="button" data-target="desk-dokumen-penting"><span class="nav-ico" aria-hidden="true">▤</span><span class="nav-label">Dokumen</span></button><button type="button" data-target="desk-hasil-kejuaraan"><span class="nav-ico" aria-hidden="true">🏆</span><span class="nav-label">Hasil</span></button><button type="button" class="nav-portal" data-action="portal"><span class="nav-ico" aria-hidden="true">🔐</span><span class="nav-label">Portal Kontingen</span></button><button type="button" class="nav-register" data-action="kontingen">Daftar Kontingen ↗</button>';
+ nav.innerHTML='<button type="button" data-target="desk-apa-itu-porseni"><span class="nav-ico" aria-hidden="true">⌂</span><span class="nav-label">Beranda</span></button><button type="button" data-target="desk-lokasi"><span class="nav-ico" aria-hidden="true">📍</span><span class="nav-label">Info</span></button><button type="button" data-target="desk-dokumen-penting"><span class="nav-ico" aria-hidden="true">▤</span><span class="nav-label">Dokumen</span></button><button type="button" data-target="desk-hasil-kejuaraan"><span class="nav-ico" aria-hidden="true">🏆</span><span class="nav-label">Hasil</span></button><button type="button" class="nav-portal" data-action="portal"><span class="nav-ico" aria-hidden="true">🔐</span><span class="nav-label">Portal Kontingen</span></button><button type="button" class="nav-register" data-action="kontingen">Daftar Kontingen ↗</button>';
  var head=home.querySelector('.head'); if(head)head.insertAdjacentElement('afterend',nav);
 
  var RECAP_PANEL='desk-kontingen-dan-peserta-yang-telah-terdaftar';
@@ -4433,7 +4496,9 @@ renderConnectedTimeline(document.getElementById('tl-duta'),dutaEntries);
    'desk-pendaftaran':'/pendaftaran-kontingen/',
    'desk-kontingen-dan-peserta-yang-telah-terdaftar':'#beranda',
    'desk-hasil-kejuaraan':'/hasil/',
-   'desk-hubungi-panitia':'#hubungi'
+   'desk-hubungi-panitia':'#hubungi',
+   'desk-info-lokasi':'#info-lokasi','desk-info-timeline':'#info-timeline',
+   'desk-info-rundown':'#info-rundown','desk-info-denah':'#info-denah'
  };
  function activateDeskPage(targetId,updateHash){
    var target=document.getElementById(targetId);
@@ -4465,13 +4530,20 @@ renderConnectedTimeline(document.getElementById('tl-duta'),dutaEntries);
      var rp=document.getElementById(RECAP_PANEL);
      if(rp){rp.classList.add('desk-page-active');rp.style.setProperty('display','block','important');rp.style.setProperty('visibility','visible','important');}
    }
-   nav.querySelectorAll('button[data-target]').forEach(function(b){b.classList.toggle('active',b.dataset.target===targetId);});
+   nav.querySelectorAll('button[data-target]').forEach(function(b){b.classList.toggle('active',b.dataset.target===targetId||(targetId.indexOf('desk-info-')===0&&b.dataset.target==='desk-lokasi'));});
    if(updateHash&&pageTargets[targetId]&&(location.pathname!==pageTargets[targetId]||location.hash)){
      history.pushState({porseniPage:pageTargets[targetId]},'',pageTargets[targetId]);
      try{localStorage.setItem('porseni_last_public_page',pageTargets[targetId]);}catch(_){}
    }
    window.scrollTo({top:0,behavior:'smooth'});
  }
+
+ home.addEventListener('click',function(e){
+   var card=e.target.closest&&e.target.closest('[data-open-info-page]');
+   if(card&&home.contains(card)){e.preventDefault();activateDeskPage(card.getAttribute('data-open-info-page'),true);return;}
+   var back=e.target.closest&&e.target.closest('[data-open-info-home]');
+   if(back&&home.contains(back)){e.preventDefault();activateDeskPage('desk-lokasi',true);}
+ });
  /* Delegasi satu handler mencegah listener tombol tertimpa saat navigasi dibuat ulang. */
  nav.addEventListener('click',function(e){
    var b=e.target.closest('button');if(!b||!nav.contains(b))return;
@@ -4482,7 +4554,7 @@ renderConnectedTimeline(document.getElementById('tl-duta'),dutaEntries);
    if(b.dataset.target){activateDeskPage(b.dataset.target,true);}
  },true);
  function pageFromHash(){
-   var map={'#beranda':'desk-apa-itu-porseni','#lokasi':'desk-lokasi','#dokumen':'desk-dokumen-penting','#rekap':'desk-kontingen-dan-peserta-yang-telah-terdaftar','#hasil':'desk-hasil-kejuaraan','#hubungi':'desk-hubungi-panitia'};
+   var map={'#beranda':'desk-apa-itu-porseni','#info':'desk-lokasi','#lokasi':'desk-lokasi','#dokumen':'desk-dokumen-penting','#rekap':'desk-kontingen-dan-peserta-yang-telah-terdaftar','#hasil':'desk-hasil-kejuaraan','#hubungi':'desk-hubungi-panitia','#info-lokasi':'desk-info-lokasi','#info-timeline':'desk-info-timeline','#info-rundown':'desk-info-rundown','#info-denah':'desk-info-denah'};
    home.hidden=false;
    var routeKey=window.__porseniCleanRouteKey?window.__porseniCleanRouteKey():location.hash;
    var id=map[routeKey]||'desk-apa-itu-porseni';
@@ -4493,7 +4565,7 @@ renderConnectedTimeline(document.getElementById('tl-duta'),dutaEntries);
  window.__deskPage=pageFromHash;
  if(location.hash==='#panduan-pendaftaran'&&typeof route==='function')route();
  window.addEventListener('hashchange',function(){
-   if(/^#(beranda|lokasi|dokumen|rekap|hasil|hubungi)$/.test(location.hash))pageFromHash();
+   if(/^#(beranda|info|lokasi|dokumen|rekap|hasil|hubungi|info-lokasi|info-timeline|info-rundown|info-denah)$/.test(location.hash))pageFromHash();
  });
 })();
 </script>
@@ -5379,102 +5451,5 @@ body.portal-logged-in .nav-register,body.portal-logged-in .portal-register-promp
 
 
 
-
-<style id="porseni-revisi10-navigation">
-:root{--r10-navy:#0b2d72;--r10-blue:#0a63c9;--r10-sky:#12a9e8}
-#r10-info[hidden],#r10-docs[hidden],#r10-results[hidden]{display:none!important}\n#r10-nav{position:fixed;z-index:99999;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:rgba(255,255,255,.97);border-top:1px solid #dce5f3;box-shadow:0 -6px 24px rgba(11,45,114,.12);backdrop-filter:blur(12px)}
-#r10-nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none;color:#61718d;font-size:10px;font-weight:800;min-height:46px;border-radius:12px}
-#r10-nav a span{font-size:19px;line-height:1.1}#r10-nav a.active{color:var(--r10-navy);background:#edf4ff}
-body{padding-bottom:82px!important}
-.r10-page{max-width:1180px;margin:0 auto;padding:24px 18px 110px;background:#f7faff;min-height:65vh}
-.r10-hero{background:linear-gradient(135deg,#0b2d72,#0a63c9);color:#fff;border-radius:22px;padding:25px;margin-bottom:20px;box-shadow:0 12px 32px rgba(11,45,114,.16)}
-.r10-hero .eyebrow{font-size:11px;letter-spacing:1.6px;font-weight:800;opacity:.8}.r10-hero h1{font-size:clamp(25px,4vw,38px);margin:8px 0}.r10-hero p{margin:0;line-height:1.65;opacity:.92}
-.r10-section{background:#fff;border:1px solid #e3eaf5;border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 5px 18px rgba(11,45,114,.045)}
-.r10-section h2{font-size:18px;color:#0b2d72;margin:0 0 8px}.r10-section p{color:#61718d;line-height:1.6}
-.r10-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.r10-shortcuts a{padding:15px;background:#fff;border:1px solid #e3eaf5;border-radius:15px;text-decoration:none;color:#0b2d72;font-weight:800}
-.r10-shortcuts small{display:block;color:#71809a;font-weight:500;margin-top:4px}
-.r10-page .back{display:inline-block;margin-bottom:12px}
-@media(min-width:900px){#r10-nav{left:50%;right:auto;transform:translateX(-50%);width:min(620px,90vw);border:1px solid #dce5f3;border-radius:18px;bottom:16px}.r10-page{padding-bottom:120px}}
-@media(max-width:480px){.r10-page{padding:18px 13px 105px}.r10-hero{padding:20px}.r10-shortcuts{grid-template-columns:1fr}}
-</style>
-<nav id="r10-nav" aria-label="Navigasi utama PORSENI">
-<a href="#beranda" data-r10="beranda"><span>⌂</span>Beranda</a>
-<a href="#info" data-r10="info"><span>ℹ</span>Info</a>
-<a href="#dokumen" data-r10="dokumen"><span>▤</span>Dokumen</a>
-<a href="#hasil" data-r10="hasil"><span>🏆</span>Hasil</a>
-<a href="#portal-kontingen" data-r10="portal"><span>🔐</span>Portal</a>
-</nav>
-<section class="r10-page" id="r10-info" hidden>
-<a class="back" href="#beranda">‹ Kembali ke Beranda</a>
-<header class="r10-hero"><span class="eyebrow">PUSAT INFORMASI</span><h1>Info PORSENI 2026</h1><p>Seluruh informasi teknis pelaksanaan PORSENI 2026 PAC IPNU-IPPNU Patebon.</p></header>
-<div class="r10-section"><h2>🗓️ Timeline PORSENI</h2><p>Rangkaian kegiatan dan tahapan menuju PORSENI 2026.</p><div id="r10-timeline-slot"></div></div>
-<div class="r10-section"><h2>📍 Lokasi & Jadwal Lomba</h2><p>Informasi tempat pelaksanaan, tanggal, dan jadwal masing-masing cabang lomba.</p><div id="r10-location-slot"></div></div>
-<div class="r10-section"><h2>🎤 Rundown Kegiatan</h2><p>Susunan acara dan agenda pelaksanaan kegiatan.</p><div id="r10-rundown-slot"></div></div>
-<div class="r10-section"><h2>🔢 Nomor Urut Peserta</h2><p>Nomor urut peserta dan hasil undian Technical Meeting sesuai publikasi resmi panitia.</p><a class="link reveal" href="#berkas-peserta"><span class="ic">📋</span><span class="t"><b>Nomor Urut Peserta</b><small>Lihat dokumen dan informasi nomor urut.</small></span><span class="arr">Lihat ›</span></a></div>
-<div class="r10-section"><h2>🧭 Denah Lokasi</h2><p>Denah lokasi kegiatan dan titik-titik penting pelaksanaan.</p><div id="r10-map-slot"></div></div>
-</section>
-<section class="r10-page" id="r10-docs" hidden>
-<a class="back" href="#beranda">‹ Kembali ke Beranda</a>
-<header class="r10-hero"><span class="eyebrow">PUSAT UNDUHAN</span><h1>Dokumen PORSENI</h1><p>Dokumen resmi, petunjuk teknis, dan berkas administrasi kontingen.</p></header>
-<div class="r10-section"><h2>📁 Dokumen Resmi & Kegiatan</h2><div id="r10-docs-slot"></div></div>
-<div class="r10-section"><h2>📝 Panduan Pendaftaran</h2><div id="r10-guide-slot"></div></div>
-</section>
-<section class="r10-page" id="r10-results" hidden>
-<a class="back" href="#beranda">‹ Kembali ke Beranda</a>
-<header class="r10-hero"><span class="eyebrow">PAPAN HASIL PERTANDINGAN</span><h1>Hasil & Kejuaraan</h1><p>Pantau bagan pertandingan, perkembangan skor, dan hasil kejuaraan PORSENI 2026.</p></header>
-<div class="r10-section"><h2>🏸 Bagan Pertandingan Badminton</h2><p>16 peserta · GOR SBR Purin · Minggu, 6 Desember 2026.</p><div id="r10-badminton-slot"></div></div>
-<div class="r10-section"><h2>🏅 Rekap Perolehan Juara</h2><div id="r10-podium-slot"></div><div id="r10-rekap-slot"></div></div>
-<div class="r10-section"><h2>📊 Hasil Kejuaraan Cabang Lomba</h2><div id="r10-champions-slot"></div></div>
-</section>
-<script id="porseni-revisi10-init">
-(function(){
- var $=function(id){return document.getElementById(id)};
- var originalShowView=window.showView;
- var map={'#info':'r10-info','#dokumen':'r10-docs','#hasil':'r10-results'};
- function move(id,slot){var el=$(id),to=$(slot);if(el&&to&&el.parentNode!==to)to.appendChild(el);}
- function init(){
-  move('timeline-main','r10-timeline-slot');
-  move('denah-lokasi-porseni','r10-map-slot');
-  move('susunan-acara-puncak','r10-rundown-slot');
-  move('docs','r10-docs-slot');
-  move('panduan-pendaftaran','r10-guide-slot');
-  move('badminton-public','r10-badminton-slot');
-  move('podium','r10-podium-slot');
-  move('rekap','r10-rekap-slot');
-  move('hasil-perlombaan','r10-champions-slot');
-  // Move Info pages that are hidden until opened by existing controls into the Info hub.
-  document.querySelectorAll('#v-home .info-feature').forEach(function(el){
-    if(el.id==='susunan-acara-puncak')return;
-    var slot=$('r10-location-slot');if(slot)slot.appendChild(el);
-  });
- }
- function show(id){
-  if(map['#'+id])id=map['#'+id];
-  if(id==='r10-info'||id==='r10-docs'||id==='r10-results'){
-   if(typeof originalShowView==='function')originalShowView('v-home');
-   ['r10-info','r10-docs','r10-results'].forEach(function(x){var el=$(x);if(el)el.hidden=x!==id;});
-   document.querySelectorAll('#r10-nav a').forEach(function(a){a.classList.toggle('active',a.getAttribute('href')===(id==='r10-info'?'#info':id==='r10-docs'?'#dokumen':'#hasil'));});
-   window.scrollTo(0,0);return;
-  }
-  ['r10-info','r10-docs','r10-results'].forEach(function(x){var el=$(x);if(el)el.hidden=true;});
-  if(typeof originalShowView==='function')originalShowView(id);
-  document.querySelectorAll('#r10-nav a').forEach(function(a){a.classList.toggle('active',a.getAttribute('href')===(location.hash||'#beranda'));});
- }
- window.showView=show;
- if(window.VIEWS){VIEWS['#info']='r10-info';VIEWS['#dokumen']='r10-docs';VIEWS['#hasil']='r10-results';}
- // Ensure routes are refreshed with the new page map after all legacy listeners.
- window.addEventListener('hashchange',function(){
-  var h=location.hash;
-  if(map[h]){show(map[h]);}
-  else if(h==='#beranda'||h==='' ){show('v-home');}
-  else if(h==='#portal-kontingen'){show('v-portal');}
-  else if(h==='#dokumen'||h==='#hasil'||h==='#info'){show(map[h]);}
- });
- init();
- var h=location.hash;
- if(map[h])show(map[h]);else if(h==='#beranda'||!h)show('v-home');
-})();
-</script>
 </body>
 </html>
