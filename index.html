@@ -2991,6 +2991,11 @@ a:focus-visible,button:focus-visible,summary:focus-visible{
 .info-back-button{display:inline-flex;align-items:center;gap:6px;border:1px solid #dce6f3;border-radius:10px;background:#f5f8fd;color:#17417c;padding:10px 14px;margin:4px 0 20px;font-weight:700;cursor:pointer}
 @media(max-width:650px){.info-menu-grid{grid-template-columns:1fr;gap:10px}.info-menu-card{min-height:92px;padding:14px}.info-menu-icon{width:42px;height:42px;flex-basis:42px;font-size:21px}.info-menu-copy b{font-size:13px}}
 </style>
+
+<style id="porseni-guide-modal-v12">
+.guide-choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:24px 0 18px}.guide-choice-card{display:flex;align-items:center;gap:14px;padding:20px;border:1px solid #dce7f5;border-radius:18px;background:linear-gradient(145deg,#fff,#f5f9ff);color:#12336b;text-decoration:none;box-shadow:0 8px 24px rgba(11,45,114,.07);transition:.18s}.guide-choice-card:hover{transform:translateY(-2px);border-color:#8eb6eb}.guide-choice-card>span:nth-child(2){display:flex;flex:1;min-width:0;flex-direction:column;gap:7px}.guide-choice-card b{font-size:14px;line-height:1.4}.guide-choice-card small{font-size:12px;color:#667895;line-height:1.55}.guide-choice-icon{width:50px;height:50px;flex:0 0 50px;display:grid;place-items:center;border-radius:15px;background:#eaf3ff;font-size:25px}.guide-choice-arrow{font-size:26px;color:#2872c8}.guide-subpage .registration-guide{margin:18px 0;padding:clamp(16px,2.5vw,26px)}
+.porseni-help-fab{position:fixed;right:20px;bottom:20px;z-index:9990;border:0;border-radius:999px;background:linear-gradient(135deg,#0a63c9,#0b2d72);color:#fff;padding:13px 18px;font-weight:800;box-shadow:0 8px 24px rgba(11,45,114,.28);cursor:pointer}.porseni-guide-overlay{position:fixed;inset:0;z-index:10000;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(7,22,48,.62);backdrop-filter:blur(5px)}.porseni-guide-overlay.is-open{display:flex}.porseni-guide-modal{position:relative;width:min(620px,100%);max-height:min(88vh,760px);overflow:auto;border-radius:22px;background:#fff;padding:26px;box-shadow:0 24px 70px rgba(0,0,0,.28)}.porseni-guide-close{position:absolute;right:14px;top:12px;border:0;background:#edf3fb;color:#173b70;border-radius:50%;width:36px;height:36px;font-size:22px;cursor:pointer}.porseni-guide-modal h2{margin:4px 42px 8px 0;color:#0b2d72;font-size:23px}.porseni-guide-modal>p{color:#60718d;line-height:1.6;font-size:14px}.porseni-guide-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0}.porseni-guide-links a{display:block;padding:14px;border:1px solid #e0e9f5;border-radius:13px;text-decoration:none;color:#153d78;background:#f8fbff;font-weight:750;font-size:13px}.porseni-guide-links a small{display:block;margin-top:5px;color:#71809a;font-weight:400;line-height:1.45}.porseni-guide-modal .guide-footnote{font-size:12px;color:#72819a;margin:12px 0 0}@media(max-width:650px){.guide-choice-grid,.porseni-guide-links{grid-template-columns:1fr}.guide-choice-card{padding:15px}.porseni-help-fab{right:13px;bottom:13px;padding:12px 15px}.porseni-guide-modal{padding:22px 18px}.guide-subpage{width:calc(100% - 20px)!important;padding:20px 14px!important}}
+</style>
 </head>
 <body>
 <i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i>
@@ -3540,8 +3545,8 @@ var ALLC=[];Object.keys(CABANG).forEach(function(k){CABANG[k].forEach(function(x
 var $=function(id){return document.getElementById(id)};
 var CONTINGENT_LIST_REQUESTS={available:null,registered:null};
 function resetContingentListCache(which){if(!which||which==='available')CONTINGENT_LIST_REQUESTS.available=null;if(!which||which==='registered')CONTINGENT_LIST_REQUESTS.registered=null;}
-var VIEWS={"#cabang-lomba":"v-cabang","#daftar-kontingen":"v-kontingen","#berkas-cabang":"v-berkas","#rekap-peserta":"v-rekap-peserta","#portal-kontingen":"v-portal","#filosofi":"v-filosofi","#berkas-peserta":"v-berkas-peserta","#panduan-pendaftaran":"v-panduan-pendaftaran"};
-function showView(id){["v-home","v-filosofi","v-berkas-peserta","v-rekap-peserta","v-cabang","v-kontingen","v-berkas","v-portal","v-print","v-panduan-pendaftaran","v-berita","v-berita-detail"].forEach(function(v){var el=$(v);if(!el)return;var hide=(v!==id);el.hidden=hide;if(hide){el.style.setProperty("display","none","important")}else{el.style.removeProperty("display")}});var newsHome=$("kabar-porseni");if(newsHome){newsHome.style.removeProperty("display");newsHome.style.removeProperty("visibility");}window.scrollTo(0,0)}
+var VIEWS={"#cabang-lomba":"v-cabang","#daftar-kontingen":"v-kontingen","#berkas-cabang":"v-berkas","#rekap-peserta":"v-rekap-peserta","#portal-kontingen":"v-portal","#filosofi":"v-filosofi","#berkas-peserta":"v-berkas-peserta","#panduan-pendaftaran":"v-panduan-pendaftaran","#panduan-daftar-kontingen":"v-panduan-daftar-kontingen","#panduan-kumpul-berkas":"v-panduan-kumpul-berkas"};
+function showView(id){["v-home","v-filosofi","v-berkas-peserta","v-rekap-peserta","v-cabang","v-kontingen","v-berkas","v-portal","v-print","v-panduan-pendaftaran","v-panduan-daftar-kontingen","v-panduan-kumpul-berkas","v-berita","v-berita-detail"].forEach(function(v){var el=$(v);if(!el)return;var hide=(v!==id);el.hidden=hide;if(hide){el.style.setProperty("display","none","important")}else{el.style.removeProperty("display")}});var newsHome=$("kabar-porseni");if(newsHome){newsHome.style.removeProperty("display");newsHome.style.removeProperty("visibility");}window.scrollTo(0,0)}
 function branchOverrideFor(branch){var map=REGISTRATION_CONTROL.branchOverrides||{},target=String(branch||'').trim().toLowerCase();if(!target)return null;var keys=Object.keys(map);for(var i=0;i<keys.length;i++){var item=map[keys[i]]||{};var name=String(item.branch||'').trim().toLowerCase();if(name===target||String(keys[i]||'').trim().toLowerCase()===target)return item;}return null;}
 function winState(w,type,branch){if(type==='cabang'&&REGISTRATION_CONTROL.maintenanceCabang===true)return 1;if(type==='cabang'&&branch){var override=branchOverrideFor(branch);if(override&&override.state==='closed')return 1;if(override&&override.state==='open')return 0;}if(type&&REGISTRATION_CONTROL[type]===true)return 0;if(FORCE_OPEN)return 0;var t=new Date();return t<new Date(w[0]+"T00:00:00")?-1:(t>new Date(w[1]+"T23:59:59")?1:0)}
 function parsePorseniDate(s){if(!s)return null;if(s instanceof Date)return isNaN(s.getTime())?null:s;var raw=String(s).trim();var d;if(/^\d{4}-\d{2}-\d{2}$/.test(raw))d=new Date(raw+"T00:00:00");else d=new Date(raw);return isNaN(d.getTime())?null:d}
@@ -3556,7 +3561,7 @@ function setState(el,btn,w,txt,type,branch){var maintenance=type==='cabang'&&REG
     '/dokumen':'#dokumen','/dokumen/':'#dokumen','/berkas-peserta':'#berkas-peserta','/berkas-peserta/':'#berkas-peserta',
     '/hasil':'#hasil','/hasil/':'#hasil',
     '/pengumpulan-berkas':'#berkas-cabang','/pengumpulan-berkas/':'#berkas-cabang',
-    '/tata-cara-pendaftaran':'#panduan-pendaftaran','/tata-cara-pendaftaran/':'#panduan-pendaftaran',
+    '/tata-cara-pendaftaran':'#panduan-pendaftaran','/tata-cara-pendaftaran/':'#panduan-pendaftaran','/panduan-pendaftaran-kontingen':'#panduan-daftar-kontingen','/panduan-pendaftaran-kontingen/':'#panduan-daftar-kontingen','/panduan-pengumpulan-berkas':'#panduan-kumpul-berkas','/panduan-pengumpulan-berkas/':'#panduan-kumpul-berkas',
     '/rekap-cabang-lomba':'#rekap-peserta','/rekap-cabang-lomba/':'#rekap-peserta',
     '/portal-kontingen':'#portal-kontingen','/portal-kontingen/':'#portal-kontingen',
     '/cabang-lomba':'#cabang-lomba','/cabang-lomba/':'#cabang-lomba',
@@ -3565,7 +3570,7 @@ function setState(el,btn,w,txt,type,branch){var maintenance=type==='cabang'&&REG
   };
   var HASH_TO_PATH={
     '#beranda':'/','#lokasi':'/lokasi/','#dokumen':'/dokumen/','#berkas-peserta':'/berkas-peserta/','#hasil':'/hasil/',
-    '#berkas-cabang':'/pengumpulan-berkas/','#panduan-pendaftaran':'/tata-cara-pendaftaran/',
+    '#berkas-cabang':'/pengumpulan-berkas/','#panduan-pendaftaran':'/tata-cara-pendaftaran/','#panduan-daftar-kontingen':'/panduan-pendaftaran-kontingen/','#panduan-kumpul-berkas':'/panduan-pengumpulan-berkas/',
     '#rekap-peserta':'/rekap-cabang-lomba/','#portal-kontingen':'/portal-kontingen/','#cabang-lomba':'/cabang-lomba/',
     '#daftar-kontingen':'/pendaftaran-kontingen/','#berita':'/kabarberita/'
   };
@@ -4398,7 +4403,7 @@ renderConnectedTimeline(document.getElementById('tl-duta'),dutaEntries);
    var regCta=document.createElement('a');
    regCta.className='link reveal registration-guide-cta';
    regCta.href='#panduan-pendaftaran';
-   regCta.innerHTML='<span class="ic">📝</span><span class="t"><b>TATA CARA PENDAFTARAN</b><small>Lihat alur, persyaratan, dan informasi uang mandat kontingen</small></span><span class="arr">›</span>';
+   regCta.innerHTML='<span class="ic">📝</span><span class="t"><b>PANDUAN PENDAFTARAN & PENGUMPULAN BERKAS</b><small>Pilih panduan pendaftaran kontingen atau pengumpulan berkas lomba</small></span><span class="arr">›</span>';
    regGuide.parentNode.insertBefore(regCta,regGuide);
    var guidePage=document.createElement('section');
    guidePage.id='v-panduan-pendaftaran';
@@ -4408,6 +4413,23 @@ renderConnectedTimeline(document.getElementById('tl-duta'),dutaEntries);
    guidePage.innerHTML='<a class="back" href="#beranda">‹ Kembali ke Beranda</a><h2 class="pg">TATA CARA PENDAFTARAN KONTINGEN</h2><p class="pgsub">Informasi alur pendaftaran dan uang mandat PORSENI 2026.</p>';
    guidePage.appendChild(regGuide);
    document.querySelector('main.page').appendChild(guidePage);
+   /* Halaman indeks panduan dan dua halaman petunjuk terpisah. */
+   guidePage.innerHTML='<a class="back" href="#beranda">‹ Kembali ke Beranda</a><h2 class="pg">PANDUAN PENDAFTARAN & PENGUMPULAN BERKAS</h2><p class="pgsub">Pilih panduan yang ingin Anda pelajari. Ikuti langkah-langkahnya secara berurutan.</p><div class="guide-choice-grid"><a class="guide-choice-card" href="#panduan-daftar-kontingen"><span class="guide-choice-icon">📝</span><span><b>TATA CARA PENDAFTARAN KONTINGEN</b><small>Persyaratan, pengisian formulir, uang mandat, dan verifikasi kontingen.</small></span><span class="guide-choice-arrow">›</span></a><a class="guide-choice-card" href="#panduan-kumpul-berkas"><span class="guide-choice-icon">📂</span><span><b>TATA CARA PENGUMPULAN BERKAS</b><small>Pengunggahan berkas peserta dan cabang lomba melalui Portal Kontingen.</small></span><span class="guide-choice-arrow">›</span></a></div>';
+   var mainPage=document.querySelector('main.page');
+   function makeGuideSubpage(id,title,subtitle){var page=document.createElement('section');page.id=id;page.className='registration-instruction-page guide-subpage';page.hidden=true;page.style.cssText='max-width:1180px;width:calc(100% - 36px);box-sizing:border-box;margin:0 auto;padding:30px 40px 40px;background:#fff;border-radius:24px;box-shadow:0 14px 42px rgba(11,45,114,.10)';page.innerHTML='<a class="back" href="#panduan-pendaftaran">‹ Kembali ke Pilihan Panduan</a><h2 class="pg">'+title+'</h2><p class="pgsub">'+subtitle+'</p>';mainPage.appendChild(page);return page;}
+   var registrationPage=makeGuideSubpage('v-panduan-daftar-kontingen','TATA CARA PENDAFTARAN KONTINGEN','Ikuti tahapan pendaftaran kontingen hingga dinyatakan terverifikasi oleh panitia.');
+   var uploadPage=makeGuideSubpage('v-panduan-kumpul-berkas','TATA CARA PENGUMPULAN BERKAS','Pengumpulan berkas cabang lomba dilakukan melalui Portal Kontingen setelah pendaftaran kontingen terverifikasi.');
+   var guideSteps=regGuide.querySelector('.registration-steps');
+   if(guideSteps){
+     var articles=Array.prototype.slice.call(guideSteps.querySelectorAll('.registration-step'));
+     var regWrap=document.createElement('section');regWrap.className='registration-guide';regWrap.appendChild(guideSteps.cloneNode(false));
+     var upWrap=document.createElement('section');upWrap.className='registration-guide';upWrap.appendChild(guideSteps.cloneNode(false));
+     articles.forEach(function(article){var n=article.querySelector('.registration-number');var num=n?n.textContent.trim():'';(num==='07'||num==='09'?upWrap:regWrap).querySelector('.registration-steps')?.appendChild(article.cloneNode(true));});
+     registrationPage.appendChild(regWrap);uploadPage.appendChild(upWrap);
+     var reminder=regGuide.querySelector('.registration-reminder');if(reminder)registrationPage.appendChild(reminder.cloneNode(true));
+     var help=regGuide.querySelector('.registration-help');if(help)uploadPage.appendChild(help.cloneNode(true));
+     var mandate=regGuide.querySelector('.mandate-panel');if(mandate)registrationPage.appendChild(mandate.cloneNode(true));
+   }
  }
  var secs=Array.prototype.slice.call(home.children).filter(function(el){return el.classList&&el.classList.contains('sec')});
  secs.forEach(function(h){
@@ -5450,5 +5472,22 @@ body.portal-logged-in .nav-register,body.portal-logged-in .portal-register-promp
 
 
 
+
+<script id="porseni-help-center-v12">
+(function(){
+ if(document.getElementById('porseni-help-overlay'))return;
+ var overlay=document.createElement('div');overlay.id='porseni-help-overlay';overlay.className='porseni-guide-overlay';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-labelledby','porseni-help-title');
+ overlay.innerHTML='<div class="porseni-guide-modal"><button type="button" class="porseni-guide-close" aria-label="Tutup panduan">×</button><div style="font-size:11px;letter-spacing:1.5px;font-weight:800;color:#e47718">PUSAT BANTUAN · PORSENI 2026</div><h2 id="porseni-help-title">Selamat Datang di Website PORSENI 2026</h2><p>Gunakan panduan ini untuk menemukan informasi, dokumen, hasil perlombaan, dan layanan pendaftaran dengan lebih mudah.</p><div class="porseni-guide-links"><a href="#beranda">🏠 Beranda<small>Informasi utama, berita, dan akses cepat.</small></a><a href="#lokasi">📍 Info<small>Timeline, jadwal, rundown, denah, dan nomor urut.</small></a><a href="#dokumen">📚 Dokumen<small>Unduh SK, juknis, proposal, dan dokumen kegiatan.</small></a><a href="#hasil">🏆 Hasil<small>Lihat bagan pertandingan dan hasil kejuaraan.</small></a><a href="#portal-kontingen">🔐 Portal Kontingen<small>Akses dashboard menggunakan PIN kontingen.</small></a><a href="#panduan-pendaftaran">📝 Panduan Pendaftaran<small>Pilih panduan pendaftaran atau pengumpulan berkas.</small></a><a href="#daftar-kontingen">➕ Daftar Kontingen<small>Isi formulir pendaftaran kontingen.</small></a><a href="#berkas-cabang">📂 Pengumpulan Berkas<small>Masuk ke layanan pengumpulan berkas cabang.</small></a></div><p class="guide-footnote">Pilih salah satu menu di atas untuk langsung menuju halaman yang dituju. Panduan ini dapat dibuka kembali melalui tombol Bantuan di pojok bawah.</p></div>';
+ document.body.appendChild(overlay);
+ var fab=document.createElement('button');fab.type='button';fab.className='porseni-help-fab';fab.innerHTML='? Bantuan Website';fab.setAttribute('aria-label','Buka panduan penggunaan website');document.body.appendChild(fab);
+ function open(){overlay.classList.add('is-open');document.body.style.overflow='hidden';}
+ function close(){overlay.classList.remove('is-open');document.body.style.overflow='';}
+ fab.addEventListener('click',open);overlay.querySelector('.porseni-guide-close').addEventListener('click',close);
+ overlay.addEventListener('click',function(e){if(e.target===overlay)close();});
+ overlay.querySelectorAll('a').forEach(function(a){a.addEventListener('click',close);});
+ document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
+ try{if(!localStorage.getItem('porseni_guide_welcomed_v12')){open();localStorage.setItem('porseni_guide_welcomed_v12','1');}}catch(_){/* Jika penyimpanan diblokir, tombol bantuan tetap tersedia. */}
+})();
+</script>
 </body>
 </html>
