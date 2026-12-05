@@ -3154,6 +3154,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{
 </div>
 <div id="contact"></div>
 </div>
+<section class="agenda-page" hidden id="v-berkas-peserta" style="max-width:1180px;margin:0 auto;padding:24px 18px 40px;background:#fff;border-radius:24px"><a class="back" href="#dokumen">‹ Kembali ke Dokumen</a><div class="sec" style="margin-top:22px">BERKAS DAN NOMOR URUT PESERTA</div><p class="pgsub">Unduh dokumen yang diperlukan kontingen dan akses informasi nomor urut serta bagan pertandingan.</p><div class="docs-list" id="berkas-peserta-list"></div><div class="sec" style="margin-top:28px">NOMOR URUT &amp; BAGAN PERTANDINGAN</div><p class="pgsub">Bagan Badminton PORSENI 2026 dapat dilihat melalui halaman hasil/pertandingan pada website. Nomor urut dan pasangan pertandingan mengikuti hasil Technical Meeting panitia.</p><a class="link reveal" href="#hasil"><span class="ic">🏸</span><span class="t"><b>Bagan Pertandingan Badminton</b><small>Lihat susunan pertandingan dan perkembangan hasil.</small></span><span class="arr">Lihat ›</span></a></section>
 <div class="philosophy-page" hidden="" id="v-filosofi">
 <a class="back" href="#beranda">‹ Kembali ke Beranda</a>
 <header class="philosophy-hero"><img alt="Logo resmi PORSENI 2026" decoding="async" fetchpriority="high" src="assets/images/logo-porseni.png"/><div><span class="timeline-kicker">IDENTITAS &amp; SEMANGAT KEGIATAN</span><h1>Filosofi Logo dan Tema</h1><p class="philosophy-motto">“Unitas Ad Gloriam”</p><p class="philosophy-translation">Bersatu untuk meraih kemuliaan dan prestasi.</p></div></header>
@@ -3334,14 +3335,14 @@ a:focus-visible,button:focus-visible,summary:focus-visible{
 <script>
 /* EDIT DI SINI: isi u dengan tautan Google Drive / Google Form / Instagram. Kosongkan ("") jika belum ada. */
 var DOC_GROUPS=[
+ {title:"BERKAS DAN NOMOR URUT PESERTA",description:"Format dokumen yang perlu disiapkan dan dilengkapi oleh kontingen.",items:[
+  {i:"🤝",t:"Pakta Integritas",d:"Silahkan cetak Pakta Integritas lalu diisi manual dan tanda tangan bermaterai lalu scan dalam format PDF",u:"https://drive.google.com/uc?export=download&id=1rZmdav5JndLXDP-9PEQXie5Q63Anr3L1/view?usp=sharing"},
+  {i:"📨",t:"Contoh Surat Mandat",d:"Format surat mandat atau surat tugas dari kontingen (boleh edit langsung upload)",u:"https://docs.google.com/document/d/1-XPO_4ur3E2Z1lgtqzyTXElMVuKf2jRS/export?format=docx"}
+ ]},
  {title:"PETUNJUK KEGIATAN",description:"Dokumen acuan dan ketentuan resmi pelaksanaan PORSENI 2026.",items:[
   {i:"📑",t:"Term of Reference (TOR) Kegiatan",d:"Kerangka acuan kegiatan PORSENI 2026",u:"https://drive.google.com/uc?export=download&id=1UuoaNBKZ7uZ2uP9bYzKquC-JvrZWttA7/view?usp=drive_link"},
   {i:"📘",t:"Petunjuk Teknis (Juknis)",d:"Ketentuan dan aturan setiap cabang lomba",u:"https://drive.google.com/uc?export=download&id=17j5JLolSSiQ2fCwZ7AfZpi3gKPuvxLSM/view?usp=drive_link"},
   {i:"🏛️",t:"SK Kepanitiaan PORSENI 2026",d:"Surat keputusan susunan kepanitiaan PORSENI 2026",u:"https://drive.google.com/uc?export=download&id=1Soq12ySyA8fpOF_IzExngk-WuciT066C/view?usp=drive_link"}
- ]},
- {title:"BERKAS",description:"Format dokumen yang perlu disiapkan dan dilengkapi oleh kontingen.",items:[
-  {i:"🤝",t:"Pakta Integritas",d:"Silahkan cetak Pakta Integritas lalu diisi manual dan tanda tangan bermaterai lalu scan dalam format PDF",u:"https://drive.google.com/uc?export=download&id=1rZmdav5JndLXDP-9PEQXie5Q63Anr3L1/view?usp=sharing"},
-  {i:"📨",t:"Contoh Surat Mandat",d:"Format surat mandat atau surat tugas dari kontingen (boleh edit langsung upload)",u:"https://docs.google.com/document/d/1-XPO_4ur3E2Z1lgtqzyTXElMVuKf2jRS/export?format=docx"}
  ]}
 ];
 
@@ -3386,12 +3387,10 @@ function getDirectDownloadUrl(rawUrl){
 
 function renderDocs(){
  var root=document.getElementById('docs');if(!root)return;
- root.innerHTML=DOC_GROUPS.map(function(group,gi){
-  return '<section class="docs-group"><div class="docs-group-head"><h3>'+esc(group.title)+'</h3><p>'+esc(group.description)+'</p></div><div class="docs-list">'+group.items.map(function(x,n){
-   var downloadUrl=getDirectDownloadUrl(x.u),on=!!downloadUrl;
-   return '<a class="link reveal'+(on?'':' off')+'" style="--i:'+(gi*10+n)+'" '+(on?'href="'+esc(downloadUrl)+'"':'aria-disabled="true"')+'><span class="ic">'+esc(x.i)+'</span><span class="t"><b>'+esc(x.t)+'</b><small>'+esc(x.d)+'</small></span><span class="arr">'+(on?'Unduh':'Belum diunggah')+'</span></a>';
-  }).join('')+'</div></section>';
- }).join('');
+ root.innerHTML='<section class="docs-group"><div class="docs-group-head"><h3>BERKAS DAN NOMOR URUT PESERTA</h3><p>Unduh berkas kontingen serta lihat informasi nomor urut dan bagan pertandingan.</p></div><div class="docs-list"><a class="link reveal" href="#berkas-peserta"><span class="ic">📂</span><span class="t"><b>Berkas dan Nomor Urut Peserta</b><small>Ketuk untuk membuka halaman berkas dan informasi peserta.</small></span><span class="arr">Buka ›</span></a></div></section>';
+ var group=DOC_GROUPS[1];
+ root.innerHTML+='<section class="docs-group"><div class="docs-group-head"><h3>'+esc(group.title)+'</h3><p>'+esc(group.description)+'</p></div><div class="docs-list">'+group.items.map(function(x,n){var u=getDirectDownloadUrl(x.u),on=!!u;return '<a class="link reveal'+(on?'':' off')+'" style="--i:'+(n)+'" '+(on?'href="'+esc(u)+'"':'aria-disabled="true"')+'><span class="ic">'+esc(x.i)+'</span><span class="t"><b>'+esc(x.t)+'</b><small>'+esc(x.d)+'</small></span><span class="arr">'+(on?'Unduh':'Belum diunggah')+'</span></a>';}).join('')+'</div></section>';
+ var page=document.getElementById('berkas-peserta-list');if(page){page.innerHTML=DOC_GROUPS[0].items.map(function(x,n){var u=getDirectDownloadUrl(x.u),on=!!u;return '<a class="link reveal'+(on?'':' off')+'" style="--i:'+n+'" '+(on?'href="'+esc(u)+'"':'aria-disabled="true"')+'><span class="ic">'+esc(x.i)+'</span><span class="t"><b>'+esc(x.t)+'</b><small>'+esc(x.d)+'</small></span><span class="arr">'+(on?'Unduh':'Belum diunggah')+'</span></a>';}).join('');}
 }
 
 var REG=[
@@ -3519,8 +3518,8 @@ var ALLC=[];Object.keys(CABANG).forEach(function(k){CABANG[k].forEach(function(x
 var $=function(id){return document.getElementById(id)};
 var CONTINGENT_LIST_REQUESTS={available:null,registered:null};
 function resetContingentListCache(which){if(!which||which==='available')CONTINGENT_LIST_REQUESTS.available=null;if(!which||which==='registered')CONTINGENT_LIST_REQUESTS.registered=null;}
-var VIEWS={"#cabang-lomba":"v-cabang","#daftar-kontingen":"v-kontingen","#berkas-cabang":"v-berkas","#rekap-peserta":"v-rekap-peserta","#portal-kontingen":"v-portal","#filosofi":"v-filosofi","#panduan-pendaftaran":"v-panduan-pendaftaran"};
-function showView(id){["v-home","v-filosofi","v-rekap-peserta","v-cabang","v-kontingen","v-berkas","v-portal","v-print","v-panduan-pendaftaran","v-berita","v-berita-detail"].forEach(function(v){var el=$(v);if(!el)return;var hide=(v!==id);el.hidden=hide;if(hide){el.style.setProperty("display","none","important")}else{el.style.removeProperty("display")}});var newsHome=$("kabar-porseni");if(newsHome){newsHome.style.removeProperty("display");newsHome.style.removeProperty("visibility");}window.scrollTo(0,0)}
+var VIEWS={"#cabang-lomba":"v-cabang","#daftar-kontingen":"v-kontingen","#berkas-cabang":"v-berkas","#rekap-peserta":"v-rekap-peserta","#portal-kontingen":"v-portal","#filosofi":"v-filosofi","#berkas-peserta":"v-berkas-peserta","#panduan-pendaftaran":"v-panduan-pendaftaran"};
+function showView(id){["v-home","v-filosofi","v-berkas-peserta","v-rekap-peserta","v-cabang","v-kontingen","v-berkas","v-portal","v-print","v-panduan-pendaftaran","v-berita","v-berita-detail"].forEach(function(v){var el=$(v);if(!el)return;var hide=(v!==id);el.hidden=hide;if(hide){el.style.setProperty("display","none","important")}else{el.style.removeProperty("display")}});var newsHome=$("kabar-porseni");if(newsHome){newsHome.style.removeProperty("display");newsHome.style.removeProperty("visibility");}window.scrollTo(0,0)}
 function branchOverrideFor(branch){var map=REGISTRATION_CONTROL.branchOverrides||{},target=String(branch||'').trim().toLowerCase();if(!target)return null;var keys=Object.keys(map);for(var i=0;i<keys.length;i++){var item=map[keys[i]]||{};var name=String(item.branch||'').trim().toLowerCase();if(name===target||String(keys[i]||'').trim().toLowerCase()===target)return item;}return null;}
 function winState(w,type,branch){if(type==='cabang'&&REGISTRATION_CONTROL.maintenanceCabang===true)return 1;if(type==='cabang'&&branch){var override=branchOverrideFor(branch);if(override&&override.state==='closed')return 1;if(override&&override.state==='open')return 0;}if(type&&REGISTRATION_CONTROL[type]===true)return 0;if(FORCE_OPEN)return 0;var t=new Date();return t<new Date(w[0]+"T00:00:00")?-1:(t>new Date(w[1]+"T23:59:59")?1:0)}
 function parsePorseniDate(s){if(!s)return null;if(s instanceof Date)return isNaN(s.getTime())?null:s;var raw=String(s).trim();var d;if(/^\d{4}-\d{2}-\d{2}$/.test(raw))d=new Date(raw+"T00:00:00");else d=new Date(raw);return isNaN(d.getTime())?null:d}
@@ -3532,7 +3531,7 @@ function setState(el,btn,w,txt,type,branch){var maintenance=type==='cabang'&&REG
   var PATH_TO_HASH={
     '/':'#beranda',
     '/lokasi':'#lokasi','/lokasi/':'#lokasi',
-    '/dokumen':'#dokumen','/dokumen/':'#dokumen',
+    '/dokumen':'#dokumen','/dokumen/':'#dokumen','/berkas-peserta':'#berkas-peserta','/berkas-peserta/':'#berkas-peserta',
     '/hasil':'#hasil','/hasil/':'#hasil',
     '/pengumpulan-berkas':'#berkas-cabang','/pengumpulan-berkas/':'#berkas-cabang',
     '/tata-cara-pendaftaran':'#panduan-pendaftaran','/tata-cara-pendaftaran/':'#panduan-pendaftaran',
@@ -3543,7 +3542,7 @@ function setState(el,btn,w,txt,type,branch){var maintenance=type==='cabang'&&REG
     '/kabarberita':'#berita','/kabarberita/':'#berita'
   };
   var HASH_TO_PATH={
-    '#beranda':'/','#lokasi':'/lokasi/','#dokumen':'/dokumen/','#hasil':'/hasil/',
+    '#beranda':'/','#lokasi':'/lokasi/','#dokumen':'/dokumen/','#berkas-peserta':'/berkas-peserta/','#hasil':'/hasil/',
     '#berkas-cabang':'/pengumpulan-berkas/','#panduan-pendaftaran':'/tata-cara-pendaftaran/',
     '#rekap-peserta':'/rekap-cabang-lomba/','#portal-kontingen':'/portal-kontingen/','#cabang-lomba':'/cabang-lomba/',
     '#daftar-kontingen':'/pendaftaran-kontingen/','#berita':'/kabarberita/'
