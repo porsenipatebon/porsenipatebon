@@ -446,7 +446,7 @@ function selectedBranchChoices(value){
 }
 function branchMatchesSelection(value,branch){var target=normalizeChoiceText(branch);return selectedBranchChoices(value).some(function(x){return normalizeChoiceText(x.branch)===target;});}
 function categoryMatchesSelection(value,branch,category){var b=normalizeChoiceText(branch),c=normalizeChoiceText(category);return selectedBranchChoices(value).some(function(x){return normalizeChoiceText(x.branch)===b&&normalizeChoiceText(x.category)===c;});}
-function contingentKey(r){return String(r.nomor||r.recordId||r.nama||'').trim().toLowerCase();}
+function contingentKey(r){var name=normalizeChoiceText(r&&r.nama);return name||String((r&&r.nomor)||(r&&r.recordId)||'').trim().toLowerCase();}
 function categoryStats(branch,category){
  var selected=(data.kontingen||[]).filter(function(r){return r.status==='Terverifikasi'&&categoryMatchesSelection(r.cabang,branch,category);});
  var submitted=(data.cabang||[]).filter(function(r){return normalizeChoiceText(r.cabang)===normalizeChoiceText(branch)&&normalizeChoiceText(r.kategori)===normalizeChoiceText(category);});
@@ -480,7 +480,7 @@ function renderBranchOverview(){
    all.filter(function(r){return normalizeChoiceText(r.cabang)===normalizeChoiceText(name);}).forEach(function(r){var c=String(r.kategori||'').trim();if(c&&!categories.some(function(x){return normalizeChoiceText(x)===normalizeChoiceText(c);}))categories.push(c);});
   }
   if(!categories.length)categories=['Kategori belum terpetakan'];
-  var branchSelected=(data.kontingen||[]).filter(function(r){return r.status==='Terverifikasi'&&branchMatchesSelection(r.cabang,name);}).length;
+  var branchSelectedKeys={};(data.kontingen||[]).forEach(function(r){if(r.status==='Terverifikasi'&&branchMatchesSelection(r.cabang,name)){var key=contingentKey(r);if(key)branchSelectedKeys[key]=true;}});var branchSelected=Object.keys(branchSelectedKeys).length;
   var cards=categories.map(function(category){var st=categoryStats(name,category),alert=st.waiting?' '+st.waiting+' menunggu':st.revision?' '+st.revision+' revisi':st.rejected?' '+st.rejected+' ditolak':'Tidak ada antrean';
    return '<section class="category-stat-card"><h4>'+esc(category)+'</h4><div class="category-main-stats"><div><b>'+st.selected+'</b><span>Kontingen memilih</span></div><div><b>'+st.submitted+'</b><span>Kontingen mengumpulkan berkas</span></div><div><b>'+st.missing+'</b><span>Kontingen belum mengumpulkan</span></div></div><div class="category-status-line"><span class="verified">'+st.verified+' Terverifikasi</span><span>'+esc(alert.trim())+'</span></div><div class="category-status-extra"><span>'+st.waiting+' Menunggu</span><span>'+st.revision+' Revisi</span><span>'+st.rejected+' Ditolak</span></div><button type="button" class="btn light" data-category-open="'+esc(name)+'" data-category-name="'+esc(category)+'">Lihat Data '+esc(category)+' →</button></section>';
   }).join('');
