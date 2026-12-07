@@ -3758,7 +3758,7 @@ function portalSubmitRevision(form){
  Array.prototype.forEach.call(form.querySelectorAll('[data-revision-field]'),function(x){if(x.value.trim())changes[x.dataset.revisionField]=x.value.trim();});
  if(!chosen.length&&!Object.keys(changes).length){alert('Lengkapi minimal satu item revisi.');return;}
  var btn=form.querySelector('button[type=submit]');btn.disabled=true;btn.textContent='Mengirim revisi…';
- Promise.all(chosen.map(function(input){return portalReadFilePayload(input.files[0],input.dataset.revisionLabel);})).then(function(files){return fetch(SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'contingent_replace_revision_files',sessionToken:PORTAL_AUTH.sessionToken,type:form.dataset.revisionType,cabang:form.dataset.revisionBranch,kategori:form.dataset.revisionCategory,files:files,changes:changes})});}).then(function(r){return r.json();}).then(function(j){if(!j||!j.ok)throw new Error(j&&j.error||'Gagal mengirim revisi.');alert(j.message||'Revisi berhasil dikirim.');return refreshContingentPortal();}).catch(function(err){alert(err.message||'Gagal mengirim revisi.');}).finally(function(){btn.disabled=false;btn.textContent='Kirim perbaikan';});
+ chosen.reduce(function(chain,input){return chain.then(function(files){return portalReadFilePayload(input.files[0],input.dataset.revisionLabel).then(function(file){files.push(file);return files;});});},Promise.resolve([])).then(function(files){return fetch(SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'contingent_replace_revision_files',sessionToken:PORTAL_AUTH.sessionToken,type:form.dataset.revisionType,cabang:form.dataset.revisionBranch,kategori:form.dataset.revisionCategory,files:files,changes:changes})});}).then(function(r){return r.json();}).then(function(j){if(!j||!j.ok)throw new Error(j&&j.error||'Gagal mengirim revisi.');alert(j.message||'Revisi berhasil dikirim.');return refreshContingentPortal();}).catch(function(err){alert(err.message||'Gagal mengirim revisi.');}).finally(function(){btn.disabled=false;btn.textContent='Kirim perbaikan';});
 }
 function renderPortalData(data){
  PORTAL_DATA_CURRENT=data;document.body.classList.add('portal-logged-in');
@@ -3997,7 +3997,14 @@ function showPaper(html,result){
 }
 
 var MAXF=10*1024*1024,MAXT=25*1024*1024;
-function toB64(blob){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(String(r.result).split(",")[1])};r.onerror=function(){rej(new Error("Berkas tidak bisa dibaca."))};r.readAsDataURL(blob)})}
+function toB64(blob,label){return new Promise(function(res,rej){
+ if(!blob||typeof blob.size!=="number"||blob.size<=0){rej(new Error('Berkas "'+(label||"tanpa nama")+'" kosong atau tidak dapat diakses. Pilih ulang file dari penyimpanan perangkat.'));return;}
+ var r=new FileReader(),done=false,timer=setTimeout(function(){if(done)return;done=true;try{r.abort()}catch(e){}rej(new Error('Pembacaan berkas "'+(label||blob.name||"tanpa nama")+'" terlalu lama. Coba pilih ulang atau kompres file.'));},60000);
+ r.onload=function(){if(done)return;done=true;clearTimeout(timer);var result=String(r.result||""),comma=result.indexOf(","),b64=comma>=0?result.slice(comma+1):"";if(!b64){rej(new Error('Berkas "'+(label||blob.name||"tanpa nama")+'" tidak menghasilkan data. Coba pilih ulang file.'));return;}res(b64)};
+ r.onerror=function(){if(done)return;done=true;clearTimeout(timer);rej(new Error('Berkas "'+(label||blob.name||"tanpa nama")+'" tidak bisa dibaca oleh browser. Simpan file ke penyimpanan internal, lalu pilih ulang.'))};
+ r.onabort=function(){if(done)return;done=true;clearTimeout(timer);rej(new Error('Pembacaan berkas "'+(label||blob.name||"tanpa nama")+'" dibatalkan.'))};
+ try{r.readAsDataURL(blob)}catch(e){done=true;clearTimeout(timer);rej(new Error('Gagal membuka berkas "'+(label||blob.name||"tanpa nama")+'": '+(e.message||"kesalahan browser")))}
+})}
 // Kompresi gambar sisi browser sebelum base64 dikirim: batasi dimensi dan kualitas,
 // tetapi selalu gunakan file asli jika hasil kompresi tidak lebih kecil atau gagal.
 var HEIC_CONVERTER_PROMISE=null;
@@ -4067,9 +4074,23 @@ function autoCropKtp(file){
  });
 }
 function checkFileType(file,allowed,label){var n=(file.name||"").toLowerCase(),t=(file.type||"").toLowerCase();var imageExt=/\.(jpe?g|png|webp|heic|heif)$/i.test(n),imageMime=/^image\/(jpeg|png|webp|heic|heif|heic-sequence|heif-sequence)$/i.test(t);var ok=allowed.some(function(x){if(x==="pdf")return /\.pdf$/i.test(n)||t==="application/pdf";if(x==="image")return imageExt||imageMime;if(x==="sig")return /\.(png|jpe?g)$/i.test(n)||/^image\/(png|jpeg)$/i.test(t);if(x==="word")return /\.(doc|docx)$/i.test(n);if(x==="ppt")return /\.(ppt|pptx)$/i.test(n);return false});if(!ok)throw new Error(label+" tidak sesuai. Gunakan PDF atau gambar JPG, PNG, WEBP, HEIC, maupun HEIF.");}
-function prepFiles(items){var tot=0;return Promise.all(items.map(function(it){var isKtp=/^KTP peserta\s+\d+/i.test(String(it.label||''));var rawType=(it.file&&it.file.type||'').toLowerCase(),rawName=(it.file&&it.file.name||'').toLowerCase(),isImage=/^image\//i.test(rawType)||/\.(jpe?g|png|webp|heic|heif)$/i.test(rawName);var prep=it.signature?normalizeSignature(it.file):normalizeImageForUpload(it.file).then(function(normalized){if(!isImage)return normalized;return isKtp?shrink(normalized,{maxSide:2200,quality:.90}).then(autoCropKtp):(it.preserve?shrink(normalized,{maxSide:2200,quality:.90}):shrink(normalized,{maxSide:1600,quality:.87}));});return prep.then(function(f){
- if(f.size>MAXF)throw new Error('Berkas "'+it.file.name+'" melebihi 10 MB.');tot+=f.size;
- return toB64(f).then(function(b){var o={label:it.label,name:f.name,type:f.type,data:b};if(it.participantIndex!==undefined)o.participantIndex=it.participantIndex;return o})})})).then(function(a){if(tot>MAXT)throw new Error("Total ukuran berkas melebihi 25 MB.");return a})}
+function prepFiles(items){
+ var tot=0,results=[];
+ // Proses satu per satu untuk menghindari lonjakan memori pada browser HP.
+ return items.reduce(function(chain,it,index){return chain.then(function(){
+  if(!it||!it.file)throw new Error('Berkas pada item '+(index+1)+' belum dipilih.');
+  var isKtp=/^KTP peserta\s+\d+/i.test(String(it.label||''));
+  var rawType=(it.file.type||'').toLowerCase(),rawName=(it.file.name||'').toLowerCase(),isImage=/^image\//i.test(rawType)||/\.(jpe?g|png|webp|heic|heif)$/i.test(rawName);
+  if(it.file.size>MAXF)throw new Error('Berkas "'+it.file.name+'" melebihi 10 MB.');
+  var prep=it.signature?normalizeSignature(it.file):normalizeImageForUpload(it.file).then(function(normalized){if(!isImage)return normalized;return isKtp?shrink(normalized,{maxSide:2200,quality:.90}).then(autoCropKtp):(it.preserve?shrink(normalized,{maxSide:2200,quality:.90}):shrink(normalized,{maxSide:1600,quality:.87}));});
+  return prep.then(function(f){
+   if(!f||!f.size)throw new Error('Berkas "'+it.file.name+'" kosong atau gagal diproses.');
+   if(f.size>MAXF)throw new Error('Berkas "'+it.file.name+'" melebihi 10 MB setelah diproses.');
+   tot+=f.size;if(tot>MAXT)throw new Error('Total ukuran berkas melebihi 25 MB.');
+   return toB64(f,it.file.name).then(function(b){var o={label:it.label,name:f.name,type:f.type,data:b};if(it.participantIndex!==undefined)o.participantIndex=it.participantIndex;results.push(o);});
+  }).catch(function(err){throw new Error(err&&err.message?err.message:'Gagal menyiapkan berkas "'+it.file.name+'".');});
+ });},Promise.resolve()).then(function(){return results;});
+}
 function meta(a){return a.map(function(x){return {label:x.label,name:x.name}})}
 function checkImageRequired(file,label){if(!file)throw new Error(label+' wajib diunggah.');}
 
@@ -4647,10 +4668,10 @@ document.addEventListener('click',function(e){
       };req.onerror=function(){reject(req.error||new Error('Gagal membuka penyimpanan lokal.'));};
     });return dbPromise;
   }
-  function draftKey(formId){return formId==='fk'?'fk':'fb|'+(window.PICK||'');}
+  function draftKey(formId,branch){return formId==='fk'?'fk':'fb|'+String(branch||window.PICK||'');}
   function statusNode(form){var id='draft-status-'+form.id,el=document.getElementById(id);if(!el){el=document.createElement('div');el.id=id;el.className='hint';el.style.cssText='margin:8px 0 12px;padding:10px 12px;border:1px dashed #9bb9df;border-radius:12px;background:#f5f9ff';var btn=form.querySelector('button[type="submit"]');if(btn)form.insertBefore(el,btn);}return el;}
   function say(form,msg){var el=statusNode(form);el.textContent=msg;}
-  function collect(form){
+  function collect(form,branch){
     var controls=[],files=[],els=Array.prototype.slice.call(form.elements);
     els.forEach(function(el,i){
       var type=(el.type||'').toLowerCase();
@@ -4663,16 +4684,17 @@ document.addEventListener('click',function(e){
       else if(el.tagName==='SELECT'&&el.multiple){controls.push({index:i,type:'multiple',values:Array.prototype.filter.call(el.options,function(o){return o.selected}).map(function(o){return o.value})});}
       else controls.push({index:i,type:type,value:el.value});
     });
-    return {id:draftKey(form.id),formId:form.id,updated:Date.now(),branch:form.id==='fb'?(window.PICK||''):'',rowCount:form.id==='fb'?document.querySelectorAll('#fb-peserta .prow').length:0,controls:controls,files:files};
+    return {id:draftKey(form.id,branch),formId:form.id,updated:Date.now(),branch:form.id==='fb'?String(branch||window.PICK||''):'',rowCount:form.id==='fb'?document.querySelectorAll('#fb-peserta .prow').length:0,controls:controls,files:files};
   }
-  function save(form){
-    if(!form)return;var id=draftKey(form.id);if(form.id==='fb'&&!window.PICK)return;
-    say(form,'Menyimpan draft otomatis di perangkat ini…');var data=collect(form);
+  function save(form,branch){
+    if(!form)return;branch=String(branch||window.PICK||'');var id=draftKey(form.id,branch);if(form.id==='fb'&&!branch)return;
+    say(form,'Menyimpan draft otomatis di perangkat ini…');var data=collect(form,branch);
     openDraftDB().then(function(db){return new Promise(function(resolve,reject){var tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put(data);tx.oncomplete=resolve;tx.onerror=function(){reject(tx.error||new Error('Gagal menyimpan draft.'));};});})
     .then(function(){say(form,'✓ Draft tersimpan otomatis di perangkat ini. Draft yang tidak dikirim akan dihapus otomatis setelah 7 hari.');})
     .catch(function(err){say(form,'⚠ Draft belum tersimpan: '+(err.message||'penyimpanan lokal bermasalah')+'.');});
   }
-  function schedule(form){var id=form.id;if(timers[id])clearTimeout(timers[id]);timers[id]=setTimeout(function(){save(form);},500);}
+  function schedule(form){var id=form.id,branch=form.id==='fb'?String(window.PICK||''):'';if(timers[id])clearTimeout(timers[id]);timers[id]=setTimeout(function(){timers[id]=null;save(form,branch);},500);}
+  function flush(form,branch){if(!form)return;var id=form.id;if(timers[id]){clearTimeout(timers[id]);timers[id]=null;}save(form,branch);}
   function getDraft(id){return openDraftDB().then(function(db){return new Promise(function(resolve,reject){var tx=db.transaction(STORE,'readonly'),req=tx.objectStore(STORE).get(id);req.onsuccess=function(){resolve(req.result||null);};req.onerror=function(){reject(req.error);};});});}
   function restoreControls(form,data){
     var els=Array.prototype.slice.call(form.elements),fileRestoreFailed=false;
@@ -4712,7 +4734,7 @@ document.addEventListener('click',function(e){
     }).catch(function(err){say(form,'⚠ Draft tidak dapat dipulihkan: '+(err.message||'kesalahan penyimpanan lokal')+'.');});
   }
   window.clearPorseniDraft=function(id){
-    if(!id)return;openDraftDB().then(function(db){return new Promise(function(resolve,reject){var tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).delete(id);tx.oncomplete=resolve;tx.onerror=function(){reject(tx.error);};});}).catch(function(){});
+    if(!id)return;var timerKey=id==='fk'?'fk':'fb';if(timers[timerKey]){clearTimeout(timers[timerKey]);timers[timerKey]=null;}openDraftDB().then(function(db){return new Promise(function(resolve,reject){var tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).delete(id);tx.oncomplete=resolve;tx.onerror=function(){reject(tx.error);};});}).catch(function(){});
   };
   ['fk','fb'].forEach(function(id){var form=document.getElementById(id);if(!form)return;
     form.addEventListener('input',function(){schedule(form);},true);form.addEventListener('change',function(){schedule(form);},true);
@@ -4721,7 +4743,15 @@ document.addEventListener('click',function(e){
   restore('fk');
   var last='';try{last=localStorage.getItem('porseni_last_branch')||'';}catch(_){}
   if(last){window.PICK=last;restore('fb',last);}
-  var branchRoot=document.getElementById('v-cabang');if(branchRoot)branchRoot.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a.link[data-branch]');if(!a)return;var b=a.getAttribute('data-branch');setTimeout(function(){restore('fb',b);},80);});
+  var branchRoot=document.getElementById('v-cabang');if(branchRoot){
+    /* Simpan draft cabang aktif sebelum handler navigasi mengganti PICK dan mereset form. */
+    branchRoot.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a.link[data-branch]');if(!a)return;var current=String(window.PICK||'');if(current)flush(document.getElementById('fb'),current);},true);
+    branchRoot.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a.link[data-branch]');if(!a)return;var b=a.getAttribute('data-branch');setTimeout(function(){restore('fb',b);},80);});
+  }
+  /* Upayakan draft terakhir tersimpan ketika tab disembunyikan atau halaman ditinggalkan. */
+  function flushActiveDraft(){var fb=document.getElementById('fb'),fk=document.getElementById('fk');if(fb&&window.PICK)flush(fb,String(window.PICK));if(fk)flush(fk,'');}
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')flushActiveDraft();});
+  window.addEventListener('pagehide',flushActiveDraft);
 })();
 </script>
 <script>
