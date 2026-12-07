@@ -4259,7 +4259,6 @@ function applyPublicRecap(recap,fromCache){
  renderPublicRecap(recap);
  if(recap.finalisasi)CHAMPIONSHIP_STATE=recap.finalisasi;
  if(recap.katalogLomba&&recap.katalogLomba.length)CHAMPIONSHIP_CATALOG=recap.katalogLomba;
- if(recap.hasil){MEDALS=recap.hasil.medals||[];UPDATED=new Date().toLocaleDateString('id-ID');renderHasil();renderChampionshipDetails(recap.hasil.detail||[],CHAMPIONSHIP_CATALOG);}
  if(fromCache){['recap-kontingen','recap-cabang'].forEach(function(id){var el=document.getElementById(id);if(el){var n=document.createElement('p');n.className='hint cache-note';n.textContent='Menampilkan data terakhir yang berhasil dimuat. Hubungkan kembali server untuk memperbarui data.';el.appendChild(n);}});}
 }
 var PUBLIC_RECAP_LOADED=false,PUBLIC_RECAP_PENDING=null,PUBLIC_RECAP_DATA=null;
@@ -4382,18 +4381,35 @@ function renderChampionshipDetails(items,catalog){
  var list=catalog&&catalog.length?catalog:CHAMPIONSHIP_CATALOG;
  root.innerHTML='<div class="champion-groups">'+list.map(function(group){return (group.kategori||[]).map(function(category){var x=saved[championshipKey(group.cabang)+'|'+championshipKey(category)]||{};return '<article class="champion-card"><h4>'+esc(prettyBranchName(group.cabang))+' · '+esc(prettyCategoryLabel(group.cabang,category,group.kategori||[]))+'</h4><p>🥇 <b>Juara 1:</b> '+(x.juara1?esc(x.juara1):'<span class="not-entered">Belum diinput</span>')+'</p><p>🥈 <b>Juara 2:</b> '+(x.juara2?esc(x.juara2):'<span class="not-entered">Belum diinput</span>')+'</p><p>🥉 <b>Juara 3:</b> '+(x.juara3?esc(x.juara3):'<span class="not-entered">Belum diinput</span>')+'</p>'+(x.updatedAt?'<small class="hint">Diperbarui '+esc(x.updatedAt)+'</small>':'')+'</article>';}).join('');}).join('')+'</div>';
 }
+var CHAMPIONSHIP_RESULTS_PENDING=null,CHAMPIONSHIP_RESULTS_LOADED=false;
+function applyPublicChampionshipResults(data){
+ data=data||{};
+ if(data.catalog&&data.catalog.length)CHAMPIONSHIP_CATALOG=data.catalog;
+ if(data.finalization)CHAMPIONSHIP_STATE=data.finalization;
+ var results=data.results||{};
+ MEDALS=Array.isArray(results.medals)?results.medals:[];
+ UPDATED=new Date().toLocaleDateString('id-ID');
+ renderHasil();
+ renderChampionshipDetails(Array.isArray(results.detail)?results.detail:[],CHAMPIONSHIP_CATALOG);
+}
+function loadPublicChampionshipResults(force){
+ if(CHAMPIONSHIP_RESULTS_PENDING)return CHAMPIONSHIP_RESULTS_PENDING;
+ if(CHAMPIONSHIP_RESULTS_LOADED&&!force)return Promise.resolve();
+ if(!SCRIPT_URL)return Promise.reject(new Error('Koneksi server belum dikonfigurasi.'));
+ CHAMPIONSHIP_RESULTS_PENDING=fetch(SCRIPT_URL,{method:'POST',cache:'no-store',headers:{'Content-Type':'text/plain;charset=utf-8','Cache-Control':'no-cache'},body:JSON.stringify({action:'public_championship_results',requestId:String(Date.now())})})
+  .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
+  .then(function(j){if(!j||!j.ok||!j.results)throw new Error(j&&j.error||'Data hasil belum diterima dari server.');applyPublicChampionshipResults(j);CHAMPIONSHIP_RESULTS_LOADED=true;})
+  .finally(function(){CHAMPIONSHIP_RESULTS_PENDING=null;});
+ return CHAMPIONSHIP_RESULTS_PENDING;
+}
 function refreshPublicChampionshipDetails(){
  var btn=document.getElementById('refresh-championship-details');if(btn){btn.disabled=true;btn.textContent='Memuat…';}
- fetch(SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'public_recap',refreshToken:Date.now()})})
-  .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
-  .then(function(j){if(!j||!j.ok||!j.recap)throw new Error(j&&j.error||'Data hasil belum diterima dari server.');
-   PUBLIC_RECAP_DATA=j.recap;applyPublicRecap(j.recap,false);
-   try{localStorage.setItem(RECAP_CACHE_KEY,JSON.stringify({savedAt:new Date().toISOString(),recap:j.recap}));}catch(e){}
-   if(btn)btn.textContent='✓ Diperbarui';
-  }).catch(function(err){var root=document.getElementById('hasil-perlombaan');if(root)root.insertAdjacentHTML('afterbegin','<p class="hint cache-note">Pembaruan gagal: '+esc(err.message||'Koneksi server bermasalah')+'. Hasil terakhir tetap ditampilkan.</p>');if(btn)btn.textContent='↻ Coba lagi';})
+ loadPublicChampionshipResults(true).then(function(){if(btn)btn.textContent='✓ Diperbarui';})
+  .catch(function(err){var root=document.getElementById('hasil-perlombaan');if(root)root.insertAdjacentHTML('afterbegin','<p class="hint cache-note">Pembaruan gagal: '+esc(err.message||'Koneksi server bermasalah')+'. Coba muat ulang halaman.</p>');if(btn)btn.textContent='↻ Coba lagi';})
   .finally(function(){if(btn)btn.disabled=false;});
 }
 var refreshChampionshipBtn=document.getElementById('refresh-championship-details');if(refreshChampionshipBtn)refreshChampionshipBtn.addEventListener('click',refreshPublicChampionshipDetails);
+loadPublicChampionshipResults(false).catch(function(err){var root=document.getElementById('hasil-perlombaan');if(root)root.insertAdjacentHTML('afterbegin','<p class=\"hint cache-note\">Hasil kejuaraan belum dapat dimuat: '+esc(err.message||'koneksi server gagal')+'.</p>');});
 /* Hubungkan ke Google Sheets: isi SHEET_URL dengan link CSV (File > Bagikan > Publikasikan ke web > CSV).
    Kolom: A=Kontingen, B=Emas, C=Perak, D=Perunggu. Baris pertama boleh judul. Kosongkan "" untuk memakai MEDALS di atas. */
 var SHEET_URL="";
