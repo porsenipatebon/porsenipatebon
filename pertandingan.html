@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hasil Pertandingan · PORSENI 2026</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fb;color:#172b4d;font-family:Arial,sans-serif}.wrap{max-width:1500px;margin:auto;padding:24px 18px 48px}.hero{background:linear-gradient(115deg,#0b2d72,#0878c9);color:white;border-radius:18px;padding:24px}.hero small{letter-spacing:1.4px;font-weight:800;opacity:.8}.hero h1{font-size:clamp(24px,4vw,36px);margin:8px 0}.hero p{margin:0;opacity:.9}.back{display:inline-block;margin:0 0 16px;color:#075bb5;text-decoration:none;font-weight:800}.bracket{display:flex;align-items:stretch;gap:22px;overflow-x:auto;padding:22px 4px 18px;scrollbar-width:thin}.round{flex:1 0 215px;min-width:215px;display:flex;flex-direction:column;gap:14px;position:relative}.round:not(:last-child):after{content:'›';position:absolute;right:-19px;top:50%;transform:translateY(-50%);font-size:30px;font-weight:400;color:#9aabc2}.round h2{font-size:15px;color:#0b2d72;margin:0;padding:0 0 10px;border-bottom:2px solid #d8e4f2}.round-matches{display:flex;flex-direction:column;justify-content:space-around;gap:14px;flex:1}.match{background:white;border:1px solid #dbe3ef;border-radius:13px;padding:13px;box-shadow:0 3px 12px #16365a0a;min-height:126px;display:flex;flex-direction:column}.match-head{display:flex;justify-content:space-between;align-items:center;gap:8px}.match-id{font-size:11px;color:#0b2d72;font-weight:800}.status{font-size:10px;padding:4px 7px;border-radius:20px;background:#eef2f7;color:#64748b;font-weight:700}.status.done{background:#e5f7ef;color:#087a52}.teams{padding:10px 0 8px;font-size:13px;line-height:1.5;display:grid;gap:5px}.team{display:flex;justify-content:space-between;gap:8px;padding:5px 7px;border-radius:6px;background:#f5f8fc}.team.won{background:#e8f7ef;color:#087a52;font-weight:800}.score{font-size:12px;color:#475569;border-top:1px solid #edf1f6;padding-top:8px;margin-top:auto}.winner{font-size:11px;color:#087a52;font-weight:700;margin-top:5px}.updated{font-size:12px;color:#64748b;margin-top:10px}.empty{background:white;padding:24px;border-radius:12px;color:#64748b}.bracket-note{font-size:12px;color:#64748b;margin:0 0 4px}@media(max-width:700px){.wrap{padding:16px 12px 36px}.hero{padding:20px}.bracket{display:flex;flex-direction:column;overflow:visible;gap:22px;padding:20px 0}.round{min-width:0;width:100%;gap:10px}.round:not(:last-child):after{content:'↓';right:16px;top:auto;bottom:-24px;transform:none;font-size:20px;color:#9aabc2}.round h2{font-size:16px}.round-matches{display:grid;grid-template-columns:1fr;gap:10px}.match{min-height:0}.team{font-size:13px}}
+</style>
+</head>
+<body><main class="wrap"><a class="back" href="index.html#hasil">‹ Kembali ke Hasil Kejuaraan</a><header class="hero"><small>PORSENI 2026 · PATEBON</small><h1 id="page-title">Hasil Pertandingan Badminton</h1><p id="page-description">Bagan pertandingan, skor, dan pemenang setiap pertandingan.</p></header><div id="content" style="padding-top:12px"><div class="empty">Memuat hasil pertandingan…</div></div></main>
+<script>
+(function(){
+var params=new URLSearchParams(location.search);
+var selected=params.get('cabang')||'Badminton';
+var category=params.get('kategori')||'';
+var mode=params.get('mode')||'bagan';
+var titleMap={'Badminton':'Hasil Pertandingan Badminton','Voli':'Hasil Pertandingan Voli','Tenis meja':'Hasil Pertandingan Tenis Meja','PES PS3':'Hasil Pertandingan PES PS3'};
+var title=titleMap[selected]||('Hasil Pertandingan '+selected);
+if(category)title+=' · '+category;
+document.getElementById('page-title').textContent=title;
+document.title=title+' · PORSENI 2026';
+if(mode==='undi'){
+ document.getElementById('page-title').textContent='Nomor Undi '+selected+(category?' · '+category:'');
+ document.title='Nomor Undi '+selected+' · PORSENI 2026';
+ document.getElementById('page-description').textContent='Informasi nomor undi peserta '+selected+(category?' · '+category:'')+'.';
+ document.getElementById('content').innerHTML='<div class="empty"><b>Nomor undi '+esc(selected)+(category?' · '+esc(category):'')+' belum tersedia untuk ditampilkan.</b><p style="margin:8px 0 0">Nomor undi akan ditampilkan setelah data resmi dipublikasikan oleh panitia.</p></div>';
+ return;
+}
+if(selected!=='Badminton'){
+ document.getElementById('page-description').textContent='Bagan pertandingan '+selected+(category?' · '+category:'')+'.';
+ document.getElementById('content').innerHTML='<div class="empty"><b>Bagan pertandingan '+esc(selected)+(category?' · '+esc(category):'')+' belum tersedia untuk ditampilkan.</b><p style="margin:8px 0 0">Bagan akan ditampilkan setelah data pertandingan cabang tersebut tersedia di Portal Panitia.</p></div>';
+ return;
+}
+var api='https://script.google.com/macros/s/AKfycbxkIioAhO7UwoVjpRr_i8yULRzvTa7YIcvPSVuvoI6bBscIEyWP-vCYEgx7ff34GdcX/exec';
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function resolve(d,r){if(String(r).indexOf('Pemenang ')===0){var m=d.matches.find(function(x){return x.id===r.slice(9)});return m&&m.winner?m.winner:r;}if(String(r).indexOf('Kalah ')===0){var m=d.matches.find(function(x){return x.id===r.slice(6)});return m&&m.winner?(m.winner===m.a?m.b:m.a):r;}return r;}
+fetch(api,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'public_badminton_bracket'})}).then(function(r){return r.json();}).then(function(j){if(!j.ok)throw Error(j.error||'Gagal memuat data');var d=j.data||{},groups=['Babak 16 Besar','Quarter Final','Semi Final','Perebutan Juara 3','Final'];document.getElementById('content').innerHTML='<p class="bracket-note">Alur pertandingan · geser ke samping pada layar laptop jika diperlukan</p><div class="bracket">'+groups.map(function(g){var ms=(d.matches||[]).filter(function(m){return m.round===g;});if(!ms.length)return '';return '<section class="round"><h2>'+esc(g)+'</h2><div class="round-matches">'+ms.map(function(m){var a=resolve(d,m.a),b=resolve(d,m.b),done=!!m.winner;return '<article class="match"><div class="match-head"><span class="match-id">'+esc(m.id)+'</span><span class="status '+(done?'done':'')+'">'+(done?'SELESAI':'TERJADWAL')+'</span></div><div class="teams"><div class="team '+(done&&m.winner===a?'won':'')+'"><span>'+esc(a)+'</span><strong>'+(m.scoreA!==''&&m.scoreA!=null?esc(m.scoreA):'—')+'</strong></div><div class="team '+(done&&m.winner===b?'won':'')+'"><span>'+esc(b)+'</span><strong>'+(m.scoreB!==''&&m.scoreB!=null?esc(m.scoreB):'—')+'</strong></div></div>'+(done?'<div class="winner">Pemenang: '+esc(m.winner)+'</div>':'<div class="score">Menunggu pertandingan</div>')+'</article>';}).join('')+'</div></section>';}).join('')+'</div><p class="updated">'+(d.updatedAt?'Pembaruan: '+esc(d.updatedAt)+' · '+esc(d.updatedBy):'Bagan pertandingan PORSENI 2026')+'</p>';}).catch(function(e){document.getElementById('content').innerHTML='<div class="empty">Hasil pertandingan belum dapat dimuat: '+esc(e.message)+'</div>';});
+})();
+</script></body></html>
