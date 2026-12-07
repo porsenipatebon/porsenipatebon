@@ -1083,11 +1083,21 @@ html{scroll-behavior:smooth}
 .info-roadto .roadto-card.roadto-duta-toggle #toggle-timeline-duta{margin-top:8px;}
 .info-roadto .roadto-card.roadto-duta-toggle #inline-timeline-duta{margin-top:14px;}
 \n
-/* Kabar PORSENI: keep archive text full-width even when a cover image fails. */
+/* Kabar PORSENI: thumbnail berketinggian tetap dan lebar mengikuti kartu. */
 #news-archive-list .news-card{grid-template-columns:minmax(0,1fr)!important;min-width:0;width:100%;}
-#news-archive-list .news-card>img,#news-archive-list .news-card>.news-card-placeholder{width:100%;height:clamp(150px,38vw,230px);min-height:0;max-height:none;object-fit:cover;}
+#news-archive-list .news-card-media{width:100%;height:220px;min-height:0;max-height:none;overflow:hidden;background:#eaf1fa;}
+#news-archive-list .news-card-media img,#news-archive-list .news-card-media .news-card-placeholder{display:block;width:100%;height:220px;min-height:0;max-height:none;object-fit:cover;}
 #news-archive-list .news-card-body{width:100%;min-width:0;box-sizing:border-box;padding:16px 18px;}
 #news-archive-list .news-card h3,#news-archive-list .news-card p{max-width:100%;overflow-wrap:anywhere;}
+
+/* Isi berita: gambar cover dan gambar dalam artikel tampil utuh, proporsional, dan tidak mendominasi. */
+.news-article img.news-cover{display:block;width:auto;max-width:100%;height:auto;max-height:380px;aspect-ratio:auto;object-fit:contain;border-radius:12px;margin:18px auto 22px;}
+.news-article .news-detail img{display:block;width:auto;max-width:100%;height:auto;max-height:520px;object-fit:contain;margin:18px auto;border-radius:8px;}
+@media(max-width:700px){
+ #news-archive-list .news-card-media,#news-archive-list .news-card-media img,#news-archive-list .news-card-media .news-card-placeholder{height:180px;}
+ .news-article img.news-cover{max-height:300px;margin:14px auto 18px;}
+ .news-article .news-detail img{max-height:420px;margin:14px auto;}
+}
 </style>
 <style>
 /* Dialog konfirmasi, tombol batal unggah, catatan halaman cetak */
