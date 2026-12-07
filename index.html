@@ -4396,7 +4396,7 @@ function loadPublicChampionshipResults(force){
  if(CHAMPIONSHIP_RESULTS_PENDING)return CHAMPIONSHIP_RESULTS_PENDING;
  if(CHAMPIONSHIP_RESULTS_LOADED&&!force)return Promise.resolve();
  if(!SCRIPT_URL)return Promise.reject(new Error('Koneksi server belum dikonfigurasi.'));
- CHAMPIONSHIP_RESULTS_PENDING=fetch(SCRIPT_URL,{method:'POST',cache:'no-store',headers:{'Content-Type':'text/plain;charset=utf-8','Cache-Control':'no-cache'},body:JSON.stringify({action:'public_championship_results',requestId:String(Date.now())})})
+ CHAMPIONSHIP_RESULTS_PENDING=fetch(SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'public_championship_results',requestId:String(Date.now())})})
   .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
   .then(function(j){if(!j||!j.ok||!j.results)throw new Error(j&&j.error||'Data hasil belum diterima dari server.');applyPublicChampionshipResults(j);CHAMPIONSHIP_RESULTS_LOADED=true;})
   .finally(function(){CHAMPIONSHIP_RESULTS_PENDING=null;});
