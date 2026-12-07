@@ -269,8 +269,8 @@
    <section class="panel" style="padding:18px;margin-bottom:14px;border:2px solid #2563eb;background:#f8fbff">
     <div class="eyebrow" style="color:#1d4ed8">PEMBARUAN TERPADU · MULTI-FILE</div>
     <h3 style="font:800 17px Manrope;color:var(--navy);margin:5px 0">Upload beberapa file & terbitkan sekaligus</h3>
-    <p class="muted" style="font-size:12px;margin:0 0 12px">Pilih beberapa file sekaligus dengan Ctrl/Shift pada jendela pemilih file. Anda juga boleh memilih file secara bertahap; pilihan sebelumnya tetap tersimpan. Sistem mengenali nama file, menyimpan seluruh perubahan dalam satu commit GitHub, lalu otomatis memicu deployment Apps Script jika Kode.js ikut diunggah. GitHub Pages menerbitkan index.html/admin.html dari commit yang sama.</p>
-    <div class="field"><label for="devopsBundleFiles">Pilih file pembaruan (bisa lebih dari satu; pilihan bertahap didukung)</label><input id="devopsBundleFiles" type="file" multiple accept=".html,.htm,.js,.gs,.json,.css,.yml,.yaml,.md,.txt,.svg"><small class="muted">Nama yang dikenali: index.html, admin.html, Kode.js (atau Kode.gs), appsscript.json, CNAME, dan file aset teks yang didukung. Jika index.html diunggah, Portal Panitia otomatis membuat/menyinkronkan fallback URL bersih 404.html. File kredensial tidak diterima.</small></div>
+    <p class="muted" style="font-size:12px;margin:0 0 12px">Pilih beberapa file sekaligus dengan Ctrl/Shift pada jendela pemilih file. Anda juga boleh memilih file secara bertahap; pilihan sebelumnya tetap tersimpan. Sistem mengenali nama file, menyimpan seluruh perubahan dalam satu commit GitHub, lalu otomatis memicu deployment Apps Script jika Kode.js ikut diunggah. GitHub Pages menerbitkan seluruh file frontend dari commit yang sama, termasuk pertandingan.html.</p>
+    <div class="field"><label for="devopsBundleFiles">Pilih file pembaruan (bisa lebih dari satu; pilihan bertahap didukung)</label><input id="devopsBundleFiles" type="file" multiple accept=".html,.htm,.js,.gs,.json,.css,.yml,.yaml,.md,.txt,.svg"><small class="muted">Nama yang dikenali: index.html, admin.html, pertandingan.html, Kode.js (atau Kode.gs), appsscript.json, CNAME, dan file aset teks yang didukung. Jika index.html diunggah, Portal Panitia otomatis membuat/menyinkronkan fallback URL bersih 404.html. File kredensial tidak diterima.</small></div>
     <div id="devopsBundleList" class="note-banner" style="margin:8px 0">Belum ada file dipilih.</div>
     <label style="display:flex;align-items:flex-start;gap:8px;font-size:12px;margin:10px 0"><input id="devopsBundleDeployGas" type="checkbox" checked style="margin-top:2px"> Jika backend Apps Script disertakan, otomatis jalankan backup dan perbarui Web App produksi.</label>
     <div class="actions"><button id="devopsPublishBundle" class="btn warm" type="button" disabled>Upload semua, commit, & deploy</button><button id="devopsClearBundle" class="btn light" type="button">Kosongkan pilihan</button></div>
@@ -286,6 +286,7 @@
      <select id="devopsFileSelect">
       <option value="index.html">Website utama — index.html</option>
       <option value="admin.html">Portal panitia — admin.html</option>
+      <option value="pertandingan.html">Halaman pertandingan — pertandingan.html</option>
      </select>
     </div>
     <div class="actions" style="margin:8px 0 12px">
@@ -303,7 +304,7 @@
      <div class="code-tools"><input id="devopsSearchHtml" type="search" placeholder="Cari kata/frasa dalam HTML…"><button class="btn light" type="button" id="devopsFindHtmlPrev">↑ Sebelumnya</button><button class="btn light" type="button" id="devopsFindHtmlNext">↓ Berikutnya</button><span id="devopsSearchHtmlCount" class="code-count">0 hasil</span></div>
      <div class="code-editor-shell"><pre id="devopsHtmlGutter" class="code-gutter">1</pre><textarea id="devopsEditor" spellcheck="false" wrap="off" placeholder="Muat halaman dari GitHub atau unggah file HTML baru di sini…"></textarea></div>
     </div>
-    <div class="devops-file-actions"><button id="devopsDownloadIndex" class="btn light" type="button">↓ Unduh source index.html</button><button id="devopsDownloadAdmin" class="btn light" type="button">↓ Unduh source admin.html</button></div>
+    <div class="devops-file-actions"><button id="devopsDownloadIndex" class="btn light" type="button">↓ Unduh source index.html</button><button id="devopsDownloadAdmin" class="btn light" type="button">↓ Unduh source admin.html</button><button id="devopsDownloadMatches" class="btn light" type="button">↓ Unduh source pertandingan.html</button></div>
     <input id="devopsFilePath" type="hidden" value="index.html">
     <input id="devopsCommitMessage" type="hidden" value="Update halaman melalui PORSENI Control Center">
     <div class="actions">
@@ -953,25 +954,25 @@ function loadDevOps(force){if(user!=='Tyo'){toast('Akses Control Center hanya un
  return callWithTimeout({action:'admin_devops_status',token:token},30000).then(function(j){devOpsShowStatus(j.status||{});if(j.ready)return Promise.all([devOpsLoadFiles(),devOpsLoadRuns()]);return j;}).catch(function(e){$('devopsBadge').textContent='GAGAL MEMERIKSA';$('devopsBadge').className='status no';$('devopsStatusText').textContent=e.message;throw e;});}
 function devOpsLoadFiles(){
  return callWithTimeout({action:'admin_devops_list_files',token:token},45000).then(function(j){
-  var available=(j.files||[]).filter(function(f){return f.path==='index.html'||f.path==='admin.html';});
+  var available=(j.files||[]).filter(function(f){return f.path==='index.html'||f.path==='admin.html'||f.path==='pertandingan.html';});
   devOpsFiles=available;
   var sel=$('devopsFileSelect'),keep=sel.value||'index.html';
   sel.innerHTML='';
-  [['index.html','Website utama — index.html'],['admin.html','Portal panitia — admin.html']].forEach(function(x){
+  [['index.html','Website utama — index.html'],['admin.html','Portal panitia — admin.html'],['pertandingan.html','Halaman pertandingan — pertandingan.html']].forEach(function(x){
    var found=available.some(function(f){return f.path===x[0];});
    var op=document.createElement('option');op.value=x[0];op.textContent=x[1]+(found?'':' (belum ditemukan)');
    sel.appendChild(op);
   });
   sel.value=keep;
   $('devopsFilePath').value=sel.value;
-  $('devopsFileMeta').textContent=available.length+' dari 2 halaman website ditemukan pada branch '+esc(j.branch)+'.';
+  $('devopsFileMeta').textContent=available.length+' dari 3 halaman website ditemukan pada branch '+esc(j.branch)+'.';
   return j;
  }).catch(function(e){$('devopsFileMeta').textContent='Gagal memeriksa halaman website: '+e.message;throw e;});
 }
 var devOpsBundleSelection=[];
 function devOpsBundlePath_(name){
  var n=String(name||'').split(/[\\/]/).pop();
- var map={'index.html':'index.html','admin.html':'admin.html','Kode.js':'gas/backend/Kode.js','Kode.gs':'gas/backend/Kode.js','appsscript.json':'gas/backend/appsscript.json','CNAME':'CNAME'};
+ var map={'index.html':'index.html','admin.html':'admin.html','pertandingan.html':'pertandingan.html','Kode.js':'gas/backend/Kode.js','Kode.gs':'gas/backend/Kode.js','appsscript.json':'gas/backend/appsscript.json','CNAME':'CNAME'};
  return map[n]||'';
 }
 function devOpsRenderBundleSelection(){
@@ -1027,7 +1028,7 @@ function devOpsPublishBundle(){
 }
 function devOpsOpenFile(){
  var path=String($('devopsFileSelect').value||'').trim();
- if(['index.html','admin.html'].indexOf(path)<0){toast('Pilih Website utama atau Portal panitia.');return;}
+ if(['index.html','admin.html','pertandingan.html'].indexOf(path)<0){toast('Pilih halaman website terlebih dahulu.');return;}
  $('devopsFilePath').value=path;
  var btn=$('devopsLoadFile');btn.disabled=true;
  callWithTimeout({action:'admin_devops_read_file',token:token,path:path},45000).then(function(j){
@@ -1044,7 +1045,7 @@ function devOpsSaveSetup(){var btn=$('devopsSaveSetup');btn.disabled=true;callWi
 function devOpsSaveFile(){
  if(user!=='Tyo'||!devOpsReady){toast('Akses tidak diizinkan atau GitHub belum terhubung.');return;}
  var path=String($('devopsFileSelect').value||'').trim(),content=$('devopsEditor').value;
- if(['index.html','admin.html'].indexOf(path)<0){toast('Pilih salah satu halaman website.');return;}
+ if(['index.html','admin.html','pertandingan.html'].indexOf(path)<0){toast('Pilih salah satu halaman website.');return;}
  if(devOpsFilePathLoaded!==path||!devOpsFileSha){toast('Klik Muat versi dari GitHub terlebih dahulu agar file tidak menimpa perubahan terbaru.');return;}
  if(!content.trim()){toast('Isi HTML masih kosong.');return;}
  if(new Blob([content]).size>700*1024){toast('Ukuran file maksimal 700 KB.');return;}
@@ -1096,14 +1097,14 @@ function devOpsDeployGas(){if(user!=='Tyo'||!devOpsReady){toast('Akses tidak dii
 function devOpsLoadLocalFile(file){
  if(!file)return;
  var target=String($('devopsFileSelect').value||'');
- if(['index.html','admin.html'].indexOf(target)<0){toast('Pilih halaman website terlebih dahulu.');return;}
+ if(['index.html','admin.html','pertandingan.html'].indexOf(target)<0){toast('Pilih halaman website terlebih dahulu.');return;}
  if(!/\.html?$/i.test(file.name)){toast('Pilih file .html atau .htm.');return;}
  if(file.size>700*1024){toast('Ukuran file maksimal 700 KB.');return;}
  if(devOpsFilePathLoaded!==target||!devOpsFileSha){toast('Klik Muat versi dari GitHub terlebih dahulu, baru pilih file pengganti.');$('devopsLocalFile').value='';return;}
  var reader=new FileReader();
  reader.onload=function(){
   $('devopsFilePath').value=target;$('devopsEditor').value=String(reader.result||'');devOpsLineNumbers('devopsEditor','devopsHtmlGutter');if($('devopsEditorSource'))$('devopsEditorSource').textContent='Editor menampilkan: '+file.name+' (file lokal pengganti untuk '+target+').';
-  $('devopsFileMeta').textContent='File HTML baru siap disimpan · '+file.size+' byte · tujuan: '+(target==='index.html'?'Website utama':'Portal panitia');
+  $('devopsFileMeta').textContent='File HTML baru siap disimpan · '+file.size+' byte · tujuan: '+(target==='index.html'?'Website utama':target==='admin.html'?'Portal panitia':'Halaman pertandingan');
   $('devopsSaveFile').disabled=!devOpsReady;
  };
  reader.onerror=function(){toast('File HTML gagal dibaca.');};
@@ -1215,7 +1216,7 @@ $('previewResetRegistration').addEventListener('click',previewAndResetRegistrati
 if($('devopsLoadBackend'))$('devopsLoadBackend').addEventListener('click',devOpsLoadBackend);
 if($('devopsDownloadBackend'))$('devopsDownloadBackend').addEventListener('click',function(){devOpsDownloadFile('gas/backend/Kode.js','Kode.js');});
 if($('devopsDownloadIndex'))$('devopsDownloadIndex').addEventListener('click',function(){devOpsDownloadFile('index.html','index.html');});
-if($('devopsDownloadAdmin'))$('devopsDownloadAdmin').addEventListener('click',function(){devOpsDownloadFile('admin.html','admin.html');});
+if($('devopsDownloadAdmin'))$('devopsDownloadAdmin').addEventListener('click',function(){devOpsDownloadFile('admin.html','admin.html');});if($('devopsDownloadMatches'))$('devopsDownloadMatches').addEventListener('click',function(){devOpsDownloadFile('pertandingan.html','pertandingan.html');});
 
 
 var badmintonBracketCache=null;

@@ -430,7 +430,7 @@ function adminDevOpsSaveFile_(d){var admin=requireDevOpsTyo_(d.token),c=devOpsRe
 function adminDevOpsPublishBundle_(d){
  var admin=requireDevOpsTyo_(d.token),c=devOpsRequireConfig_(),files=d.files||[];
  if(!Array.isArray(files)||!files.length||files.length>8)throw new Error('Pilih 1 sampai 8 file untuk satu batch.');
- var allowed={'index.html':true,'admin.html':true,'gas/backend/Kode.js':true,'gas/backend/appsscript.json':true,'CNAME':true};
+ var allowed={'index.html':true,'admin.html':true,'pertandingan.html':true,'gas/backend/Kode.js':true,'gas/backend/appsscript.json':true,'CNAME':true};
  var seen={},prepared=[],total=0,hasGas=false;
  files.forEach(function(f){
   var path=devOpsValidatePath_(f&&f.path),content=String(f&&f.content==null?'':f.content);
