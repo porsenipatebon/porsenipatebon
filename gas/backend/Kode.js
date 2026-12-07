@@ -1656,7 +1656,7 @@ function authorizeEmailService(){
 function registrationControls_(){
  var p=perfProps_(),overrides={};
  try{overrides=JSON.parse(p['REG_OPEN_BRANCH_OVERRIDES']||'{}')||{};}catch(e){overrides={};}
- return {kontingen:p['REG_OPEN_KONTINGEN']==='true',cabang:p['REG_OPEN_CABANG']==='true',maintenanceCabang:p['REG_MAINTENANCE_CABANG']==='true',branchOverrides:overrides,updatedAt:p['REG_OPEN_UPDATED_AT']||'',updatedBy:p['REG_OPEN_UPDATED_BY']||''};
+ var mode=p['REG_KONTINGEN_MODE']|| (p['REG_OPEN_KONTINGEN']==='true'?'open':'schedule');var now=new Date(),start=new Date(2026,10,1,0,0,0),end=new Date(2026,10,27,23,59,59);var scheduleOpen=now>=start&&now<=end;return {kontingenMode:mode,kontingen:mode==='open'||(mode==='schedule'&&scheduleOpen),cabang:p['REG_OPEN_CABANG']==='true',maintenanceCabang:p['REG_MAINTENANCE_CABANG']==='true',branchOverrides:overrides,updatedAt:p['REG_OPEN_UPDATED_AT']||'',updatedBy:p['REG_OPEN_UPDATED_BY']||''};
 }
 function branchRegistrationKey_(branch){return normalizeEvent_(String(branch||'').trim());}
 function adminSetBranchRegistrationControl_(d){
@@ -1672,10 +1672,10 @@ function adminSetBranchRegistrationControl_(d){
 }
 function adminGetRegistrationControls_(token){requireAdmin_(token);return {ok:true,registration:registrationControls_()};}
 function adminSetRegistrationControls_(d){
- var admin=requireAdmin_(d.token),type=String(d.type||''),open=d.open===true;
+ var admin=requireAdmin_(d.token),type=String(d.type||''),open=d.open===true,mode=String(d.mode||'');
  if(type!=='kontingen'&&type!=='cabang'&&type!=='maintenance_cabang')throw new Error('Jenis kontrol pendaftaran tidak valid.');
  var p=PropertiesService.getScriptProperties(),key=type==='kontingen'?'REG_OPEN_KONTINGEN':(type==='cabang'?'REG_OPEN_CABANG':'REG_MAINTENANCE_CABANG');
- p.setProperty(key,open?'true':'false');p.setProperty('REG_OPEN_UPDATED_AT',Utilities.formatDate(new Date(),'Asia/Jakarta','dd-MM-yyyy HH:mm:ss'));p.setProperty('REG_OPEN_UPDATED_BY',admin.user||'Admin');invalidatePublicCache_('registration');
+ if(type==='kontingen'&&['open','closed','schedule'].indexOf(mode)>=0){p.setProperty('REG_KONTINGEN_MODE',mode);p.setProperty(key,mode==='open'?'true':'false');}else{p.setProperty(key,open?'true':'false');}p.setProperty('REG_OPEN_UPDATED_AT',Utilities.formatDate(new Date(),'Asia/Jakarta','dd-MM-yyyy HH:mm:ss'));p.setProperty('REG_OPEN_UPDATED_BY',admin.user||'Admin');invalidatePublicCache_('registration');
  logSecurityEvent_(admin.user,'KONTROL PENDAFTARAN '+type.toUpperCase(),open?'DIAKTIFKAN':'DINONAKTIFKAN',type==='maintenance_cabang'?'Mode perbaikan cabang lomba.':(open?'Override tanggal aktif; tanggal otomatis diabaikan saat dibuka.':'Kembali mengikuti tanggal otomatis.'));
  var label=type==='kontingen'?'kontingen':(type==='cabang'?'cabang lomba':'mode perbaikan cabang lomba');
  return {ok:true,registration:registrationControls_(),message:type==='maintenance_cabang'?(open?'Mode perbaikan aktif. Pengiriman berkas cabang lomba dihentikan sementara.':'Mode perbaikan dinonaktifkan. Status pendaftaran cabang kembali mengikuti pengaturan pembukaan dan tanggal.'):'Pendaftaran '+label+(open?' berhasil dibuka. Tanggal otomatis diabaikan.':' berhasil ditutup.')};
@@ -1685,7 +1685,7 @@ function registrationIsOpen_(type,branch){var c=registrationControls_();if(type=
 function validate(d){
  ['nama'].forEach(function(k){if(!String(d[k]||'').trim())throw new Error('Nama kontingen wajib diisi.');});
  if(!canonicalContingentName_(d.nama)||KONTINGEN.indexOf(canonicalContingentName_(d.nama))<0)throw new Error('Nama kontingen tidak ada dalam daftar resmi. Silakan pilih dari dropdown.');
- if(d.type==='kontingen'){if(!registrationIsOpen_('kontingen'))assertKontingenWindow_();['ketua','tempat_lahir_ketua','tanggal_lahir_ketua','alamat','wa_ketua','email','ketua_pr_ipnu','wa_ketua_ipnu','ketua_pr_ippnu','wa_ketua_ippnu'].forEach(function(k){d[k]=cleanKontingenField_(k,d[k]);});}
+ if(d.type==='kontingen'){if(!registrationIsOpen_('kontingen')){var rc=registrationControls_();if(rc.kontingenMode==='closed')throw new Error('Pendaftaran kontingen sudah ditutup secara manual oleh panitia.');assertKontingenWindow_();}['ketua','tempat_lahir_ketua','tanggal_lahir_ketua','alamat','wa_ketua','email','ketua_pr_ipnu','wa_ketua_ipnu','ketua_pr_ippnu','wa_ketua_ippnu'].forEach(function(k){d[k]=cleanKontingenField_(k,d[k]);});}
  if(d.type==='kontingen'){d.email=String(d.email||'').trim().toLowerCase();var emailTypo=emailTypoHint_(d.email);if(emailTypo)throw new Error('Alamat email tampak salah ketik. Maksud Anda '+emailTypo+'? Periksa kembali penulisan email, karena seluruh notifikasi dikirim ke alamat ini.');if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email))throw new Error('Alamat email kontingen wajib diisi dengan format yang valid. Email ini digunakan untuk seluruh notifikasi pendaftaran dan cabang lomba.');}
  if(d.type==='cabang'){
   if(registrationControls_().maintenanceCabang)throw new Error('Pendaftaran cabang lomba sedang ditutup sementara karena pemeliharaan/perbaikan sistem. Silakan coba kembali setelah panitia membuka pendaftaran.');
@@ -3607,12 +3607,12 @@ var EDITABLE_FIELDS_ = {
   ketua_pr_ippnu:     {head:'Ketua PR IPPNU',     label:'Nama Ketua IPPNU',      type:'name'},
   wa_ketua_ippnu:     {head:'WA Ketua IPPNU',     label:'No. WA Ketua IPPNU',    type:'phone'}
 };
-var KONTINGEN_WINDOW_ = [new Date(2026,10,1,0,0,0), new Date(2026,10,20,23,59,59)];
+var KONTINGEN_WINDOW_ = [new Date(2026,10,1,0,0,0), new Date(2026,10,27,23,59,59)];
 
 function assertKontingenWindow_(){
   var now=new Date();
   if(now<KONTINGEN_WINDOW_[0])throw new Error('Pendaftaran kontingen dibuka mulai 1 November 2026.');
-  if(now>KONTINGEN_WINDOW_[1])throw new Error('Pendaftaran kontingen sudah ditutup pada 20 November 2026.');
+  if(now>KONTINGEN_WINDOW_[1])throw new Error('Pendaftaran kontingen sudah ditutup pada 27 November 2026.');
 }
 function assertKontingenChangeWindow_(name,changes){
   var now=new Date(),f=findKontingenRow_(name),raw=String(f.values[f.idx['Cabang Lomba']]||'');
