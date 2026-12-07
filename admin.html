@@ -553,6 +553,29 @@ function changePage(delta){currentPage+=delta;renderTable();var panel=$('records
 function inputField(label,key,value,multiline){return '<div class="field compact"><label>'+esc(label)+'</label>'+(multiline?'<textarea data-edit-key="'+esc(key)+'">'+esc(value||'')+'</textarea>':'<input data-edit-key="'+esc(key)+'" value="'+esc(value||'')+'">')+'</div>';}
 function inputDateField(label,key,value){var v=String(value||'').trim();var m=v.match(/^(\d{2})-(\d{2})-(\d{4})$/);if(m)v=m[3]+'-'+m[2]+'-'+m[1];return '<div class="field compact"><label>'+esc(label)+'</label><input type="date" data-edit-key="'+esc(key)+'" value="'+esc(v)+'"></div>'; }
 function openDetail(type,row){var r=(type==='kontingen'?data.kontingen:data.cabang).filter(function(x){return x.rowNumber===row;})[0];if(!r)return;var overlay=$('detailOverlay');overlay.classList.remove('hidden');$('drawerBody').innerHTML='<div class="empty">Memuat detail dan daftar lampiran…</div>';call({action:'admin_record_files',token:token,type:type,recordId:r.recordId}).then(function(j){r.berkas=j.berkas||[];renderDetail(type,row);}).catch(function(e){overlay.classList.add('hidden');toast('Gagal memuat detail: '+e.message);});}
+
+function detailLines(value){
+ var text=String(value==null?'':value).replace(/\r/g,'').trim();
+ return text?text.split('\n').map(function(x){return x.trim();}):[];
+}
+function isDutaPelajarRecord(r){
+ return /duta\s*pelajar/i.test(String(r&&r.cabang||''));
+}
+function participantEditorHtml(r){
+ var names=detailLines(r.peserta),birthPlaces=detailLines(r.tempatLahirPeserta),birthDates=detailLines(r.tanggalLahir),addresses=detailLines(r.alamatPeserta),phones=detailLines(r.waPeserta);
+ var count=Math.max(names.length,birthPlaces.length,birthDates.length,addresses.length,isDutaPelajarRecord(r)?phones.length:0,parseInt(r.jumlahPeserta,10)||0,1);
+ var html='<div class="section-title" style="margin-top:8px">DAFTAR PESERTA</div><p class="muted" style="font-size:11px;margin:4px 0 12px">Data setiap peserta digabung dalam satu kartu. Perubahan dapat dilakukan per peserta.</p><div class="participant-edit-list">';
+ for(var i=0;i<count;i++){
+  html+='<div class="file-card participant-edit-card" style="padding:14px;margin-bottom:10px"><div style="font-weight:800;color:var(--navy);margin-bottom:10px">Peserta '+(i+1)+'</div>';
+  html+='<div class="field compact"><label>Nama peserta / keterangan peserta</label><input data-participant-key="peserta" data-participant-index="'+i+'" value="'+esc(names[i]||'')+'"></div>';
+  html+='<div class="field compact"><label>Tempat lahir</label><input data-participant-key="tempatLahirPeserta" data-participant-index="'+i+'" value="'+esc(birthPlaces[i]||'')+'"></div>';
+  html+='<div class="field compact"><label>Tanggal lahir</label><input data-participant-key="tanggalLahir" data-participant-index="'+i+'" value="'+esc(birthDates[i]||'')+'"></div>';
+  html+='<div class="field compact"><label>Alamat</label><textarea data-participant-key="alamatPeserta" data-participant-index="'+i+'" rows="2">'+esc(addresses[i]||'')+'</textarea></div>';
+  if(isDutaPelajarRecord(r))html+='<div class="field compact"><label>Nomor WhatsApp peserta (wajib ditampilkan untuk Duta Pelajar)</label><input data-participant-key="waPeserta" data-participant-index="'+i+'" value="'+esc(phones[i]||'')+'"></div>';
+  html+='</div>';
+ }
+ return html+'</div>';
+}
 function renderDetail(type,row){
  var r=(type==='kontingen'?data.kontingen:data.cabang).filter(function(x){return x.rowNumber===row;})[0];if(!r)return;r.type=type;selected=r;
  var html='<div class="detail-title">'+esc(r.nama)+'</div><div class="detail-meta">'+esc(r.nomor)+' · '+esc(r.waktu)+' · '+(type==='kontingen'?'Pendaftaran Kontingen':'Berkas Cabang Lomba')+'</div>';
@@ -563,7 +586,8 @@ function renderDetail(type,row){
   var info=[['Nama Kontingen',r.nama],['Nomor Registrasi',r.nomor],['Asal',r.asal],['Ketua Kontingen',r.ketua],['Tempat Lahir Ketua',r.tempatLahirKetua],['Tanggal Lahir Ketua',r.tanggalLahirKetua],['Alamat',r.alamat],['WhatsApp Ketua',r.waKetua],['Email',r.email],['Jumlah Peserta',r.jumlahPeserta],['Cabang Lomba',r.cabang],['Metode Pembayaran',r.metodeBayar],['Tanggal Pembayaran',r.tanggalBayar],['Ketua PR IPNU',r.ketuaIpnu],['Ketua PR IPPNU',r.ketuaIppnu],['Instagram Ketua Kontingen',r.igKetua],['Instagram Ketua PR/PK IPNU',r.igKetuaIpnu],['Instagram Ketua PR/PK IPPNU',r.igKetuaIppnu],['Instagram PR/PK IPNU-IPPNU',r.igOrganisasi]];
   info.forEach(function(it){html+='<div class="field compact"><label>'+esc(it[0])+'</label><div class="readonly-value" style="padding:10px 12px;background:#f7f9fc;border:1px solid var(--line);border-radius:9px;min-height:38px;overflow-wrap:anywhere">'+(it[1]?esc(it[1]):'<span class="muted">Tidak diisi</span>')+'</div></div>';});
  }else{
-  [['Nama Kontingen',r.nama],['Nomor Registrasi',r.nomor],['Cabang Lomba',r.cabang],['Kategori',r.kategori],['Jumlah Peserta',r.jumlahPeserta],['Daftar Peserta',r.peserta],['Waktu Pendaftaran',r.waktu]].forEach(function(it){html+='<div class="field compact"><label>'+esc(it[0])+'</label><div style="padding:10px 12px;background:#f7f9fc;border:1px solid var(--line);border-radius:9px;min-height:38px;white-space:pre-wrap;overflow-wrap:anywhere">'+(it[1]?esc(it[1]):'<span class="muted">Tidak diisi</span>')+'</div></div>';});
+  [['Nama Kontingen',r.nama],['Cabang Lomba',r.cabang],['Kategori',r.kategori],['Jumlah Peserta',r.jumlahPeserta],['Waktu Pendaftaran',r.waktu]].forEach(function(it){html+='<div class="field compact"><label>'+esc(it[0])+'</label><div style="padding:10px 12px;background:#f7f9fc;border:1px solid var(--line);border-radius:9px;min-height:38px;white-space:pre-wrap;overflow-wrap:anywhere">'+(it[1]?esc(it[1]):'<span class="muted">Tidak diisi</span>')+'</div></div>';});
+  html+='<div style="grid-column:1/-1"><b style="font-size:12px">Daftar Peserta</b>'+detailLines(r.peserta).map(function(n,i){return '<div style="padding:8px 10px;margin-top:6px;background:#f7f9fc;border:1px solid var(--line);border-radius:8px;font-size:12px">'+esc(n||('Peserta '+(i+1)))+'</div>';}).join('')+'</div>';
  }
  html+='</div></div><div id="detailCompleteness" class="detail-status-card"><b>Berkas Pendaftaran</b><p class="muted" style="font-size:11px;margin:6px 0 12px">'+(r.berkas||[]).length+' berkas tercatat. Buka dokumen untuk memeriksa isinya. Keputusan verifikasi dan catatan revisi tersedia pada tab Pemeriksaan &amp; Berkas.</p><div class="file-list">';
  var attachmentPdf=r.attachmentPdf||((r.archivePdf&&r.archivePdf!==r.pdf)?r.archivePdf:'');
@@ -573,7 +597,7 @@ function renderDetail(type,row){
  html+='</div></div></section>';
  html+='<section class="detail-tab-panel" data-detail-panel="perubahan"><div id="detailChanges" class="section-title">UBAH DATA PENDAFTARAN</div><p class="note-banner">Kelola data peserta sekaligus periksa seluruh dokumen pendaftaran di sini. Buka dokumen untuk memastikan kesesuaian, pilih item yang perlu diperbaiki, lalu simpan keputusan verifikasi. Status verifikasi berlaku untuk satu pendaftaran; daftar item revisi menunjukkan dokumen atau data yang harus diperbaiki.</p><div class="detail-grid">';
  if(type==='kontingen'){html+=inputField('Ketua Kontingen','ketua',r.ketua)+inputField('Tempat Lahir Ketua Kontingen','tempatLahirKetua',r.tempatLahirKetua)+inputField('Tanggal Lahir Ketua Kontingen','tanggalLahirKetua',r.tanggalLahirKetua)+inputField('Alamat Rumah Ketua Kontingen','alamat',r.alamat,true)+inputField('WhatsApp Ketua','waKetua',r.waKetua)+inputField('Email Kontingen','email',r.email)+inputField('Jumlah Peserta','jumlahPeserta',r.jumlahPeserta)+inputField('Cabang dan Kategori (format teks)','cabang',r.cabang,true)+inputField('Metode Pembayaran','metodeBayar',r.metodeBayar)+inputField('Tanggal Pembayaran','tanggalBayar',r.tanggalBayar)+inputField('Ketua PR IPNU','ketuaIpnu',r.ketuaIpnu)+inputField('Ketua PR IPPNU','ketuaIppnu',r.ketuaIppnu);}
- else{html+=inputField('Cabang Lomba','cabang',r.cabang)+inputField('Kategori','kategori',r.kategori)+inputField('Jumlah Peserta','jumlahPeserta',r.jumlahPeserta)+inputField('Daftar Peserta (format: nama (L/P) - peran)','peserta',r.peserta,true)+inputField('Tempat Lahir Peserta','tempatLahirPeserta',r.tempatLahirPeserta,true)+inputField('Tanggal Lahir Peserta','tanggalLahir',r.tanggalLahir,true)+inputField('Alamat Peserta','alamatPeserta',r.alamatPeserta,true)+inputField('Nomor WhatsApp Peserta','waPeserta',r.waPeserta,true)+inputField('Catatan Pendaftar','catatan',r.catatan,true);}
+ else{html+=inputField('Cabang Lomba','cabang',r.cabang)+inputField('Kategori','kategori',r.kategori)+inputField('Jumlah Peserta','jumlahPeserta',r.jumlahPeserta)+participantEditorHtml(r)+inputField('Catatan Pendaftar','catatan',r.catatan,true);}
  html+='</div><div class="actions"><button class="btn" id="saveRecord">Simpan perubahan data</button></div><div class="section-title">PEMERIKSAAN DAN PENGELOLAAN BERKAS</div><div class="file-list">';
  var standaloneLabels=['makalah kti (word)','makalah kti (pdf)','presentasi kti (ppt)','naskah khitobah (pdf)','soft file makalah kti (word)','soft file makalah kti (pdf)'];
  var standalone=(r.berkas||[]).filter(function(f){return standaloneLabels.indexOf(String(f.label||'').trim().toLowerCase())>=0;});
@@ -595,7 +619,19 @@ function renderDetail(type,row){
  $('saveRecord').addEventListener('click',saveRecord);$('replaceFiles').addEventListener('click',replaceFiles);$('newAttachment').addEventListener('change',addNewAttachment);Array.prototype.forEach.call(document.querySelectorAll('[data-delete-file]'),function(btn){btn.addEventListener('click',function(){deleteAttachment(btn);});});$('saveReview').addEventListener('click',saveReview);$('rebuildPdf').addEventListener('click',rebuildRegistrationPdf);var rebuildQuick=$('rebuildPdfQuick');if(rebuildQuick)rebuildQuick.addEventListener('click',rebuildRegistrationPdf);$('sendWhatsApp').addEventListener('click',sendWhatsApp);$('refreshRecordActivity').addEventListener('click',loadRecordActivity);if($('allowReregistration'))$('allowReregistration').addEventListener('click',allowReregistration);$('deleteRecord').addEventListener('click',deleteRecord);
 }
 
-function saveRecord(){if(!selected)return;var fields={};document.querySelectorAll('[data-edit-key]').forEach(function(el){fields[el.dataset.editKey]=el.value;});var btn=$('saveRecord');btn.disabled=true;btn.textContent='Menyimpan…';call({action:'admin_update_record',token:token,type:selected.type,rowNumber:selected.rowNumber,recordId:selected.recordId,fields:fields}).then(function(j){toast(j.message);return call({action:'admin_rebuild_registration_pdf',token:token,type:selected.type,rowNumber:selected.rowNumber,recordId:selected.recordId});}).then(function(j){toast(j.message);return loadData();}).then(function(){$('detailOverlay').classList.add('hidden');}).catch(function(err){toast(err.message);}).finally(function(){btn.disabled=false;btn.textContent='Simpan perubahan data';});}
+function saveRecord(){if(!selected)return;var fields={};document.querySelectorAll('[data-edit-key]').forEach(function(el){fields[el.dataset.editKey]=el.value;});
+ if(selected.type==='cabang'){
+  var participantKeys=['peserta','tempatLahirPeserta','tanggalLahir','alamatPeserta'];
+  if(isDutaPelajarRecord(selected))participantKeys.push('waPeserta');
+  participantKeys.forEach(function(key){
+   var existing=detailLines(selected[key]||''),nodes=Array.prototype.slice.call(document.querySelectorAll('[data-participant-key="'+key+'"]'));
+   if(!nodes.length)return;
+   nodes.forEach(function(el){var idx=parseInt(el.dataset.participantIndex,10);existing[idx]=el.value;});
+   var last=existing.length-1;while(last>=0&&!String(existing[last]||'').trim())last--;
+   fields[key]=existing.slice(0,last+1).join('\n');
+  });
+ }
+ var btn=$('saveRecord');btn.disabled=true;btn.textContent='Menyimpan…';call({action:'admin_update_record',token:token,type:selected.type,rowNumber:selected.rowNumber,recordId:selected.recordId,fields:fields}).then(function(j){toast(j.message);return call({action:'admin_rebuild_registration_pdf',token:token,type:selected.type,rowNumber:selected.rowNumber,recordId:selected.recordId});}).then(function(j){toast(j.message);return loadData();}).then(function(){$('detailOverlay').classList.add('hidden');}).catch(function(err){toast(err.message);}).finally(function(){btn.disabled=false;btn.textContent='Simpan perubahan data';});}
 function rebuildRegistrationPdf(){
  if(!selected)return;
  if(!window.confirm('Bangun ulang PDF formulir untuk '+selected.nama+' berdasarkan data dan berkas terbaru? PDF lama akan diganti setelah versi baru siap.'))return;
