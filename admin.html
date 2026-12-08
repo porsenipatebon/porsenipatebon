@@ -750,26 +750,26 @@ function makeWhatsAppMessage(){
  if(!selected)return '';
  var status=$('reviewStatus').value,note=$('reviewNote').value.trim();
  if(selected.type==='cabang'&&status==='Terverifikasi'){
-  return 'Assalamu’alaikum warahmatullahi wabarakatuh.\n\n'+
-   'Yth. Ketua Kontingen '+(selected.nama||'')+',\n\n'+
-   'Kami informasikan hasil verifikasi berkas PORSENI PAC IPNU-IPPNU Patebon 2026 sebagai berikut:\n\n'+
-   'Cabang Lomba: '+(selected.cabang||'-')+'\n'+
-   'Kategori: '+(selected.kategori||'-')+'\n'+
-   'Status: DITERIMA (ACC)\n\n'+
-   'Berkas untuk cabang lomba dan kategori tersebut telah berhasil diverifikasi oleh panitia.\n\n'+
-   'INFORMASI REGISTRASI ULANG HARI PELAKSANAAN\n\n'+
-   'Pada hari pelaksanaan lomba, peserta wajib melakukan registrasi ulang dengan membawa persyaratan berikut:\n'+
-   '1. Form Pengumpulan Berkas yang telah diunduh melalui Portal Kontingen dan dicetak (print).\n'+
-   '2. KTP atau identitas asli masing-masing peserta.\n\n'+
-   'Mohon persyaratan tersebut dipersiapkan dan dibawa saat registrasi ulang sebelum mengikuti perlombaan.\n\n'+
-   'Form Pengumpulan Berkas dapat diakses melalui Portal Kontingen pada website resmi PORSENI 2026: https://porsenipatebon.com/portal-kontingen/\n\n'+
-   'Terima kasih atas perhatian dan kerja samanya.\n\n'+
-   'Wassalamu’alaikum warahmatullahi wabarakatuh.\n\n'+
-   'Panitia PORSENI 2026\nPAC IPNU-IPPNU Patebon';
+  return 'Assalamu’alaikum warahmatullahi wabarakatuh.\\n\\n'+
+   'Yth. Ketua Kontingen '+(selected.nama||'')+',\\n\\n'+
+   'Kami informasikan hasil verifikasi berkas PORSENI PAC IPNU-IPPNU Patebon 2026 sebagai berikut:\\n\\n'+
+   'Cabang Lomba: '+(selected.cabang||'-')+'\\n'+
+   'Kategori: '+(selected.kategori||'-')+'\\n'+
+   'Status: DITERIMA (ACC)\\n\\n'+
+   'Berkas untuk cabang lomba dan kategori tersebut telah berhasil diverifikasi oleh panitia.\\n\\n'+
+   'INFORMASI REGISTRASI ULANG HARI PELAKSANAAN\\n\\n'+
+   'Pada hari pelaksanaan lomba, peserta wajib melakukan registrasi ulang dengan membawa persyaratan berikut:\\n'+
+   '1. Form Pengumpulan Berkas yang telah diunduh melalui Portal Kontingen dan dicetak (print).\\n'+
+   '2. KTP atau identitas asli masing-masing peserta.\\n\\n'+
+   'Mohon persyaratan tersebut dipersiapkan dan dibawa saat registrasi ulang sebelum mengikuti perlombaan.\\n\\n'+
+   'Form Pengumpulan Berkas dapat diakses melalui Portal Kontingen pada website resmi PORSENI 2026: https://porsenipatebon.com/portal-kontingen/\\n\\n'+
+   'Terima kasih atas perhatian dan kerja samanya.\\n\\n'+
+   'Wassalamu’alaikum warahmatullahi wabarakatuh.\\n\\n'+
+   'Panitia PORSENI 2026\\nPAC IPNU-IPPNU Patebon';
  }
  var kind=selected.type==='kontingen'?'pendaftaran kontingen':'berkas cabang lomba';
- var body=status==='Terverifikasi'?'Berkas Anda telah TERVERIFIKASI. Terima kasih atas kerja sama dan partisipasinya.':status==='Perlu Revisi'?'Berkas Anda PERLU DIREVISI. Mohon perbaiki sesuai catatan panitia:\n'+(note||'Silakan koordinasikan dengan panitia.'):status==='Ditolak'?'Berkas Anda DITOLAK. '+(note?'Keterangan: '+note:'Silakan hubungi panitia untuk informasi lebih lanjut.'):'Status berkas Anda masih MENUNGGU VERIFIKASI.';
- return 'Assalamu’alaikum Wr. Wb.\n\nYth. Ketua Kontingen '+(selected.nama||'')+',\n\nPanitia PORSENI 2026 PAC IPNU-IPPNU Patebon menyampaikan informasi mengenai '+kind+'.\n\n'+body+(note&&status==='Terverifikasi'?'\n\nCatatan panitia: '+note:'')+'\n\nTerima kasih.\nPanitia PORSENI 2026\n“Unitas Ad Gloriam”';
+ var body=status==='Terverifikasi'?'Berkas Anda telah TERVERIFIKASI. Terima kasih atas kerja sama dan partisipasinya.':status==='Perlu Revisi'?'Berkas Anda PERLU DIREVISI. Mohon perbaiki sesuai catatan panitia:\\n'+(note||'Silakan koordinasikan dengan panitia.'):status==='Ditolak'?'Berkas Anda DITOLAK. '+(note?'Keterangan: '+note:'Silakan hubungi panitia untuk informasi lebih lanjut.'):'Status berkas Anda masih MENUNGGU VERIFIKASI.';
+ return 'Assalamu’alaikum Wr. Wb.\\n\\nYth. Ketua Kontingen '+(selected.nama||'')+',\\n\\nPanitia PORSENI 2026 PAC IPNU-IPPNU Patebon menyampaikan informasi mengenai '+kind+'.\\n\\n'+body+(note&&status==='Terverifikasi'?'\\n\\nCatatan panitia: '+note:'')+'\\n\\nTerima kasih.\\nPanitia PORSENI 2026\\n“Unitas Ad Gloriam”';
 }
 function refreshWhatsAppDraft(){var box=$('waMessage');if(box)box.value=makeWhatsAppMessage();}
 function sendWhatsApp(){if(!selected)return;var phone=String(selected.waKetua||'').replace(/[^0-9]/g,'');if(phone.indexOf('0')===0)phone='62'+phone.slice(1);if(phone.indexOf('8')===0)phone='62'+phone;if(!/^62[0-9]{8,13}$/.test(phone)){toast('Nomor WhatsApp ketua kontingen tidak tersedia atau tidak valid.');return;}window.open('https://wa.me/'+phone+'?text='+encodeURIComponent($('waMessage').value.trim()),'_blank','noopener,noreferrer');}

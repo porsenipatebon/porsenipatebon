@@ -434,7 +434,7 @@ footer b{color:var(--navy)}
 
 
 /* ===== Rekap peserta cabang lomba di Beranda ===== */
-.recap-grid{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.4fr);gap:22px;align-items:stretch;margin-top:6px}
+.recap-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:22px;align-items:stretch;margin-top:6px}
 #recap-kontingen,#recap-cabang,
 #v-home>.desk-panel[data-panel="kontingen-dan-peserta-yang-telah-terdaftar"] #recap-kontingen,
 #v-home>.desk-panel[data-panel="kontingen-dan-peserta-yang-telah-terdaftar"] #recap-cabang{display:block;width:100%;min-width:0;min-height:0;height:auto;margin:0;padding:20px 22px 22px;box-sizing:border-box;max-width:none}
@@ -1105,6 +1105,19 @@ html{scroll-behavior:smooth}
  .news-article img.news-cover{max-height:300px;margin:14px auto 18px;}
  .news-article .news-detail img{max-height:420px;margin:14px auto;}
 }
+
+/* Rekap pendaftaran dinamis: ringkasan status dan rincian per kategori */
+.recap-home-totals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:12px 0 22px}
+.recap-total{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:15px;background:#f5f8fc;min-width:0}
+.recap-total b{font-size:1.8rem;line-height:1;font-weight:900}.recap-total span{font-size:.9rem;font-weight:750;line-height:1.25}
+.recap-total.blue{background:#eaf3ff;color:#1756a0}.recap-total.green{background:#e8f8ee;color:#16733d}.recap-total.amber{background:#fff5df;color:#a65d08}.recap-total.red{background:#ffebed;color:#b42332}
+.recap-home-branch{margin:18px 0 24px}.recap-home-branch>h4{margin:0 0 10px;padding:10px 14px;border-radius:11px;background:#075b45;color:#fff;font-size:1.05rem}
+.recap-home-category{margin:0 0 16px;padding:0 8px}.recap-home-category> b{display:block;margin:0 0 7px;padding:7px 10px;border-radius:7px;background:#dff2e7;color:#173c2d}
+.recap-table-wrap{width:100%;overflow-x:auto}.recap-table{width:100%;border-collapse:collapse;min-width:420px}.recap-table th,.recap-table td{padding:8px 10px;border:1px solid #d8e0e6;text-align:left}.recap-table th{background:#edf2f5;color:#1e293b}.recap-table td:first-child,.recap-table th:first-child{width:52px;text-align:center}.recap-table td:last-child,.recap-table th:last-child{width:190px}
+.recap-status{display:inline-block;padding:4px 10px;border-radius:999px;font-size:.76rem;font-weight:800;white-space:nowrap}.recap-status.yes{background:#dcfce7;color:#166534}.recap-status.no{background:#fef3c7;color:#92400e}.recap-status.out{background:#fee2e2;color:#991b1b}
+.recap-home-counts{margin:8px 0 0;text-align:center;font-size:.88rem;color:#263449;line-height:1.6}.recap-home-counts b{font-weight:900}.recap-home-counts span{padding:0 5px;color:#94a3b8}.count-green{color:#16803d}.count-amber{color:#a16207}.count-red{color:#b42332}.recap-no-data{text-align:center!important;color:#64748b;font-style:italic}
+@media(max-width:700px){.recap-home-totals{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.recap-total{padding:11px 10px;gap:8px}.recap-total b{font-size:1.5rem}.recap-total span{font-size:.78rem}.recap-home-category{padding:0}.recap-home-counts{font-size:.78rem}.recap-table{min-width:390px}}
+
 </style>
 <style>
 /* Dialog konfirmasi, tombol batal unggah, catatan halaman cetak */
@@ -3053,10 +3066,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{
 </div>
 </div>
 <div class="sec">KONTINGEN DAN PESERTA YANG TELAH TERDAFTAR</div>
-<div class="recap-grid">
-<div class="about" id="recap-kontingen"><h3 class="recap-h">DATA KONTINGEN TERDAFTAR</h3><p class="hint">Memuat data kontingen…</p></div>
-<div class="about" id="recap-cabang"><h3 class="recap-h">DATA PESERTA CABANG LOMBA</h3><p class="hint">Memuat data peserta cabang lomba…</p></div>
-</div>
+<div class="recap-grid recap-home-grid"><div class="about" id="recap-cabang"><h3 class="recap-h">REKAP PENDAFTARAN SELURUH CABANG LOMBA</h3><p class="hint">Memuat data pendaftaran…</p></div></div>
 <div class="recap-action"><a class="btn" href="#rekap-peserta" style="text-decoration:none;text-align:center">Lihat Rekap Lengkap Cabang Lomba <span aria-hidden="true">→</span></a></div>
 <div class="sec">LOKASI</div>
 <section class="info-feature info-duta" hidden="" id="timeline-duta">
@@ -4293,28 +4303,36 @@ function loadPublicRecap(force){
  return PUBLIC_RECAP_PENDING;
 }
 function summaryRows(rows){
- var html='',i=0,j,k;
- while(i<rows.length){
-  j=i;while(j<rows.length&&rows[j].cabang===rows[i].cabang)j++;
-  for(k=i;k<j;k++){
-   var count=rows[k].jumlahKontingen!==undefined?rows[k].jumlahKontingen:(rows[k].jumlahPeserta||0);
-   html+='<tr>'+(k===i?'<td class="cab'+(j===rows.length?' last':'')+'" rowspan="'+(j-i)+'"><b>'+esc(prettyBranchName(rows[i].cabang))+'</b></td>':'')+'<td>'+esc(prettyCategoryLabel(rows[k].cabang,rows[k].kategori,KAT[rows[k].cabang]||[]))+'</td><td><b>'+Number(count)+'</b></td></tr>';
-  }
-  i=j;
- }
+ var html='';
+ (rows||[]).forEach(function(r,i){
+  var st=r.status||'Belum Terverifikasi';
+  var cls=st==='Terverifikasi'?'yes':(st==='Gugur'?'out':'no');
+  html+='<tr><td>'+(i+1)+'</td><td>'+esc(r.nama)+'</td><td><span class="recap-status '+cls+'">'+esc(st)+'</span></td></tr>';
+ });
  return html;
 }
 function renderPublicRecap(d){
- var k=d.kontingen||[],a=document.getElementById('recap-kontingen');
- if(a)a.innerHTML='<h3 class="recap-h">DATA KONTINGEN TERVERIFIKASI</h3><p class="recap-count"><b style="font-size:1.35rem">'+(d.jumlahKontingen||0)+'</b> kontingen terverifikasi</p>'+(k.length?'<ol style="margin:0;padding-left:22px">'+k.map(function(n){return '<li>'+esc(n)+'</li>';}).join('')+'</ol>':'<p class="hint">Belum ada kontingen terverifikasi yang diterima oleh rekap publik. Jika Portal Panitia sudah menampilkan status Terverifikasi, periksa apakah Apps Script yang aktif sudah di-deploy.</p>');
- var mode=d.modeRekapPublik==='terverifikasi'?'terverifikasi':'terdaftar';
- var rows=mode==='terverifikasi'?(d.ringkasan||[]):(d.ringkasanBerkasTerverifikasi||[]);
- var b=document.getElementById('recap-cabang');
- var heading=mode==='terverifikasi'?'PESERTA CABANG LOMBA DARI KONTINGEN TERVERIFIKASI':'REKAP BERKAS CABANG LOMBA TERVERIFIKASI';
- var countHeading=mode==='terverifikasi'?'Kontingen terverifikasi':'Kontingen dengan berkas terverifikasi';
- var note=mode==='terverifikasi'?'Menampilkan cabang dan kategori pilihan dari kontingen yang status pendaftaran induknya sudah Terverifikasi. Status berkas cabang lomba tidak menjadi syarat tampil.':'Menampilkan hanya pengajuan cabang lomba berstatus Terverifikasi dan berasal dari kontingen yang pendaftaran induknya juga sudah Terverifikasi. Berkas yang menunggu verifikasi, perlu revisi, atau ditolak tidak dihitung.';
- if(b)b.innerHTML='<h3 class="recap-h">'+heading+'</h3>'+(rows.length?'<div class="recap-summary"><table><colgroup><col class="c-cab"><col class="c-kat"><col class="c-jml"></colgroup><thead><tr><th>Cabang lomba</th><th>Kategori</th><th>'+countHeading+'</th></tr></thead><tbody>'+summaryRows(rows)+'</tbody></table><p class="hint">'+note+'</p></div>':'<p class="hint">Belum ada data cabang lomba untuk pilihan tampilan ini.</p>');
+ var b=document.getElementById('recap-cabang');if(!b)return;
+ var totals='<div class="recap-home-totals">'+
+  '<div class="recap-total blue"><b>'+(Number(d.jumlahKontingenMendaftar)||0)+'</b><span>Kontingen Mendaftar</span></div>'+
+  '<div class="recap-total green"><b>'+(Number(d.jumlahKontingenTerverifikasi)||0)+'</b><span>Terverifikasi</span></div>'+
+  '<div class="recap-total amber"><b>'+(Number(d.jumlahKontingenBelumTerverifikasi)||0)+'</b><span>Belum Terverifikasi</span></div>'+
+  '<div class="recap-total red"><b>'+(Number(d.jumlahKontingenGugur)||0)+'</b><span>Gugur</span></div></div>';
+ var groups=d.cabang||[],html='';
+ groups.forEach(function(g,gi){
+  html+='<section class="recap-home-branch"><h4>'+String(gi+1).padStart(2,'0')+'. '+esc(prettyBranchName(g.cabang))+'</h4>';
+  (g.kategori||[]).forEach(function(c){
+   var list=c.kontingen||[];
+   html+='<div class="recap-home-category"><b>'+esc(prettyCategoryLabel(g.cabang,c.nama,KAT[g.cabang]||[]))+'</b>'+
+    '<div class="recap-table-wrap"><table class="recap-table"><thead><tr><th>No.</th><th>Nama Kontingen</th><th>Status</th></tr></thead><tbody>'+
+    (list.length?summaryRows(list):'<tr><td colspan="3" class="recap-no-data">Belum ada kontingen yang mendaftar.</td></tr>')+
+    '</tbody></table></div><p class="recap-home-counts">Kontingen yang mendaftar: <b>'+Number(c.jumlahKontingen||0)+'</b> <span>|</span> Terverifikasi: <b class="count-green">'+Number(c.jumlahTerverifikasi||0)+'</b> <span>|</span> Belum Terverifikasi: <b class="count-amber">'+Number(c.jumlahBelumTerverifikasi||0)+'</b> <span>|</span> Gugur: <b class="count-red">'+Number(c.jumlahGugur||0)+'</b></p></div>';
+  });
+  html+='</section>';
+ });
+ b.innerHTML='<h3 class="recap-h">REKAP PENDAFTARAN SELURUH CABANG LOMBA</h3>'+totals+(html||'<p class="hint">Belum ada data cabang lomba.</p>')+'<p class="hint">Data diperbarui secara dinamis mengikuti status pendaftaran kontingen pada sistem panitia.</p>';
 }
+
 var RK=null;
 function loadParticipantRecap(){
  var root=document.getElementById('recap-detail');if(!root)return;
@@ -4337,7 +4355,7 @@ function renderParticipantRecap(){
  var root=document.getElementById('recap-detail'),d=RK||{},groups=d.cabang||[];
  var fc=document.getElementById('rk-cabang').value,q=(document.getElementById('rk-q').value||'').trim().toLowerCase();
  var nKat=0;groups.forEach(function(g){nKat+=g.kategori.length;});
- var mode=d.modeRekapPublik==='terverifikasi'?'terverifikasi':'terdaftar';var modeCount=0,modeParticipants=0;groups.forEach(function(g){g.kategori.forEach(function(c){modeCount+=(c.kontingen||[]).length;modeParticipants+=Number(c.jumlahPeserta)||0;});});document.getElementById('rk-stats').innerHTML='<span><b>'+modeCount+'</b> kontingen pada rekap</span><span><b>'+modeParticipants+'</b> peserta tercatat</span><span><b>'+groups.length+'</b> cabang lomba</span><span><b>'+nKat+'</b> kategori</span>';
+ var mode=d.modeRekapPublik==='terverifikasi'?'terverifikasi':'terdaftar';var modeCount=0,modeParticipants=0;groups.forEach(function(g){g.kategori.forEach(function(c){modeCount+=(c.kontingen||[]).length;modeParticipants+=Number(c.jumlahPeserta)||0;});});document.getElementById('rk-stats').innerHTML='';
  if(!groups.length){root.innerHTML='<div class="recap-empty">Belum ada data cabang lomba untuk mode tampilan yang dipilih Admin.</div>';return;}
  var html='';
  groups.forEach(function(g){
@@ -4346,9 +4364,9 @@ function renderParticipantRecap(){
   g.kategori.forEach(function(c){
    var all=c.kontingen||[],byName=!q||g.cabang.toLowerCase().indexOf(q)>=0||c.nama.toLowerCase().indexOf(q)>=0;
    var list=byName?all:all.filter(function(x){return x.nama.toLowerCase().indexOf(q)>=0;});
-   if(!list.length)return;
+   if(!list.length&&q)return;
    list.forEach(function(x){uniq[x.nama]=1;});
-   cats+='<div class="recap-cat"><h4>'+esc(prettyCategoryLabel(g.cabang,c.nama,(KAT[g.cabang]||[])))+' <span style="color:var(--muted);font-weight:600">· '+list.length+' kontingen</span></h4><ol class="rk-list">'+list.map(function(x){var extra=mode==='terverifikasi'?' <span style="color:var(--muted)">('+Number(x.jumlahPeserta||((x.peserta||[]).length)||0)+' peserta)</span>':'';return '<li>'+esc(x.nama)+extra+'</li>';}).join('')+'</ol></div>';
+   var vc=list.filter(function(x){return x.status==='Terverifikasi';}).length,gc=list.filter(function(x){return x.status==='Gugur';}).length,pc=list.length-vc-gc;cats+='<div class="recap-cat"><h4>'+esc(prettyCategoryLabel(g.cabang,c.nama,(KAT[g.cabang]||[])))+'</h4><div class="recap-table-wrap"><table class="recap-table"><thead><tr><th>No.</th><th>Nama Kontingen</th><th>Status</th></tr></thead><tbody>'+summaryRows(list)+'</tbody></table></div><p class="recap-home-counts">Kontingen yang mendaftar: <b>'+list.length+'</b> <span>|</span> Terverifikasi: <b class="count-green">'+vc+'</b> <span>|</span> Belum Terverifikasi: <b class="count-amber">'+pc+'</b> <span>|</span> Gugur: <b class="count-red">'+gc+'</b></p></div>';
   });
   if(cats)html+='<section class="recap-branch"><header class="recap-branch-head"><h3>'+esc(prettyBranchName(g.cabang))+'</h3><b>'+Object.keys(uniq).length+' kontingen</b></header>'+cats+'</section>';
  });
@@ -4379,12 +4397,11 @@ function renderHasil(){
  if(downloadBtn){var pdf=state.pdf||{};downloadBtn.hidden=!(state.finalized&&pdf.available&&pdf.downloadUrl);downloadBtn.href=(state.finalized&&pdf.available&&pdf.downloadUrl)?pdf.downloadUrl:'#';downloadBtn.setAttribute('download','HASIL_RESMI_PORSENI_2026.pdf');downloadBtn.target='_blank';downloadBtn.rel='noopener';}if(printNote)printNote.hidden=!!(state.finalized&&state.pdf&&state.pdf.available);
  document.getElementById('podium').innerHTML=[0,1,2].map(function(i){var r=rows[i];return '<div class="card reveal" style="--i:'+i+';--a:'+CL[i][0]+';--b:'+CL[i][1]+(r?'':';opacity:.75')+'"><span class="ic">'+ICN[i]+'</span><span class="t"><b>'+(r?esc(r.k):'Belum ada juara')+'</b><small>Juara Umum '+(i+1)+' · '+(r?(Number(r.points)||r.g*5+r.s*3+r.b)+' poin · 🥇'+r.g+' 🥈'+r.s+' 🥉'+r.b:'menunggu hasil lomba')+'</small></span></div>';}).join('')+'<p class="hint">'+(state.finalized?'Klasemen final':'Klasemen sementara')+' · '+gold+' medali emas tercatat'+(UPDATED?' · diperbarui '+esc(UPDATED):'')+'</p>';
  var verifiedNames=(PUBLIC_RECAP_DATA&&Array.isArray(PUBLIC_RECAP_DATA.kontingen)?PUBLIC_RECAP_DATA.kontingen:[]).map(function(n){return String(n||'').trim();}).filter(Boolean);
- // Hanya kontingen berstatus Terverifikasi yang masuk klasemen; pemenang di luar daftar ini tidak ditambahkan.
- var medalByName={};rows.forEach(function(r){var key=championshipKey(r.k);if(key)medalByName[key]=r;});
- var allRows=verifiedNames.map(function(name){var key=championshipKey(name),m=medalByName[key]||{};var g=Number(m.g)||0,s=Number(m.s)||0,b=Number(m.b)||0;return {k:name,g:g,s:s,b:b,points:Number(m.points)||g*5+s*3+b};});
- // Urutan: total poin, emas, perak, perunggu. Kontingen tanpa poin tetap ditampilkan di bagian bawah.
- allRows.sort(function(a,b){var ap=Number(a.points)||0,bp=Number(b.points)||0;return bp-ap||b.g-a.g||b.s-a.s||b.b-a.b||String(a.k).localeCompare(String(b.k),'id');});
- document.getElementById('rekap').innerHTML='<table class=\"tb\"><thead><tr><th>#</th><th>Kontingen</th><th>🥇</th><th>🥈</th><th>🥉</th><th>Total Poin</th></tr></thead><tbody>'+(allRows.length?allRows.map(function(r,i){return '<tr><td>'+(i+1)+'</td><td>'+esc(r.k)+'</td><td>'+r.g+'</td><td>'+r.s+'</td><td>'+r.b+'</td><td><b>'+r.points+'</b></td></tr>'}).join(''):'<tr><td class=\"emp\" colspan=\"6\">Belum ada kontingen terverifikasi.</td></tr>')+'</tbody></table>';
+ var medalByName={};rows.forEach(function(r){medalByName[String(r.k||'').trim().toLocaleLowerCase('id')]=r;});
+ var allNames=verifiedNames.slice();rows.forEach(function(r){if(r.k&&!allNames.some(function(n){return n.toLocaleLowerCase('id')===String(r.k).trim().toLocaleLowerCase('id');}))allNames.push(String(r.k).trim());});
+ allNames.sort(function(a,b){var ra=medalByName[a.toLocaleLowerCase('id')],rb=medalByName[b.toLocaleLowerCase('id')];if(!!ra!==!!rb)return ra?-1:1;return String(a).localeCompare(String(b),'id');});
+ var allRows=allNames.map(function(name){return medalByName[name.toLocaleLowerCase('id')]||{k:name,g:0,s:0,b:0,points:0};});
+ document.getElementById('rekap').innerHTML='<table class="tb"><thead><tr><th>#</th><th>Kontingen</th><th>🥇</th><th>🥈</th><th>🥉</th><th>Total Poin</th></tr></thead><tbody>'+(allRows.length?allRows.map(function(r,i){return '<tr><td>'+(i+1)+'</td><td>'+esc(r.k)+'</td><td>'+(Number(r.g)||0)+'</td><td>'+(Number(r.s)||0)+'</td><td>'+(Number(r.b)||0)+'</td><td><b>'+(Number(r.points)||((Number(r.g)||0)*5+(Number(r.s)||0)*3+(Number(r.b)||0)))+'</b></td></tr>'}).join(''):'<tr><td class="emp" colspan="6">Belum ada kontingen terverifikasi.</td></tr>')+'</tbody></table>';
 }
 renderHasil();
 renderChampionshipDetails([],CHAMPIONSHIP_CATALOG);
