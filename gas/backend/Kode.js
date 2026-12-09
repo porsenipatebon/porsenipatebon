@@ -215,7 +215,7 @@ function invalidatePublicCache_(kind){
  perfResetProps_();
  try{
   var keys=['public_boot_v2'];
-  if(!kind||kind==='recap')keys.push('public_recap_v2','registered_contingents_v2','available_contingents_v2','public_recap_v1','registered_contingents_v1','available_contingents_v1');
+  if(!kind||kind==='recap')keys.push('public_recap_v3','public_recap_v2','registered_contingents_v2','available_contingents_v2','public_recap_v1','registered_contingents_v1','available_contingents_v1');
   if(!kind||kind==='news')keys.push('public_news_v2','public_news_v1');
   CacheService.getScriptCache().removeAll(keys);
  }catch(e){console.warn('Invalidasi cache publik gagal: '+e);}
@@ -770,7 +770,7 @@ function doPost(e){
  * Token sesi disimpan di Script Cache.
  */
 var ADMIN_SESSION_SECONDS = 21600; // 6 jam
-var ADMIN_STATUS_VALUES = ['Menunggu Verifikasi','Terverifikasi','Perlu Revisi','Ditolak'];
+var ADMIN_STATUS_VALUES = ['Menunggu Verifikasi','Terverifikasi','Perlu Revisi','Ditolak','Gugur'];
 var ADMIN_LOG_SHEET = 'Log Admin';
 var ADMIN_USERS = ['Tyo','Sochibul','Fuad'];
 var RESULT_SHEET = 'Hasil Kejuaraan';
@@ -972,7 +972,7 @@ function adminDashboard_(token){
  var emailByName={},phoneByName={},leaderByName={};kont.forEach(function(r){var key=String(r.nama||'').trim().toLowerCase();if(key&&r.email)emailByName[key]=r.email;if(key&&r.waKetua)phoneByName[key]=r.waKetua;if(key&&r.ketua)leaderByName[key]=r.ketua;});
  cabang.forEach(function(r){var key=String(r.nama||'').trim().toLowerCase();r.email=emailByName[key]||'';r.waKetua=phoneByName[key]||'';r.ketua=leaderByName[key]||'';});
  var all=kont.concat(cabang),counts={total:all.length,menunggu:0,terverifikasi:0,revisi:0,ditolak:0,kontingen:kont.length,cabang:cabang.length};
- all.forEach(function(x){if(x.status==='Terverifikasi')counts.terverifikasi++;else if(x.status==='Perlu Revisi')counts.revisi++;else if(x.status==='Ditolak')counts.ditolak++;else counts.menunggu++;});
+ all.forEach(function(x){if(x.status==='Terverifikasi')counts.terverifikasi++;else if(x.status==='Perlu Revisi')counts.revisi++;else if(x.status==='Ditolak'||x.status==='Gugur')counts.ditolak++;else counts.menunggu++;});
  // Permohonan perubahan tidak ditampilkan pada dashboard utama; jangan baca sheet dan
  // jangan lakukan lookup data kontingen berulang untuk setiap tiket saat login.
  return {ok:true,counts:counts,kontingen:kont,cabang:cabang,changeRequests:[],registration:registrationControls_(),modeRekapPublik:getPublicRecapMode_(),updatedAt:Utilities.formatDate(new Date(),perfTz_(),'dd-MM-yyyy HH:mm:ss')};
@@ -997,10 +997,10 @@ function revisionItemLabel_(item){var s=String(item||'');if(s.indexOf('field|')=
 function adminUpdateStatus_(d){
  var admin=requireAdmin_(d.token),type=String(d.type||''),status=String(d.status||''),note=String(d.note||'').slice(0,1000),revisionItems=Array.isArray(d.revisionItems)?d.revisionItems.map(function(x){return String(x||'').trim();}).filter(Boolean):[];
  if(type!=='kontingen'&&type!=='cabang')throw new Error('Jenis data tidak valid.');
- if(ADMIN_STATUS_VALUES.indexOf(status)<0)throw new Error('Status verifikasi tidak valid.');
- if((status==='Perlu Revisi'||status==='Ditolak')&&!String(note||'').trim())throw new Error('Catatan wajib diisi untuk status Perlu Revisi atau Ditolak.');
- if(status==='Perlu Revisi'&&!revisionItems.length)throw new Error('Pilih minimal satu data atau dokumen yang harus direvisi.');
- if(status==='Perlu Revisi'){var allowedFields=revisionFieldHeaders_(type);revisionItems.forEach(function(item){if(item.indexOf('field|')===0&&allowedFields.indexOf(item.slice(6))<0)throw new Error('Item data revisi tidak dikenal: '+item.slice(6));if(item.indexOf('file|')!==0&&item.indexOf('field|')!==0){} });}
+ if(ADMIN_STATUS_VALUES.indexOf(status)<0||(type==='cabang'&&['Menunggu Verifikasi','Terverifikasi','Gugur'].indexOf(status)<0)||(type==='kontingen'&&status==='Gugur'))throw new Error('Status verifikasi tidak valid.');
+ if(type==='kontingen'&&(status==='Perlu Revisi'||status==='Ditolak')&&!String(note||'').trim())throw new Error('Catatan wajib diisi untuk status Perlu Revisi atau Ditolak.');
+ if(type==='kontingen'&&status==='Perlu Revisi'&&!revisionItems.length)throw new Error('Pilih minimal satu data atau dokumen yang harus direvisi.');
+ if(type==='kontingen'&&status==='Perlu Revisi'){var allowedFields=revisionFieldHeaders_(type);revisionItems.forEach(function(item){if(item.indexOf('field|')===0&&allowedFields.indexOf(item.slice(6))<0)throw new Error('Item data revisi tidak dikenal: '+item.slice(6));if(item.indexOf('file|')!==0&&item.indexOf('field|')!==0){} });}
  var lock=LockService.getScriptLock(),emailPayload=null,result=null;lock.waitLock(20000);
  try{
   var cfg=CFG[type],ss=SpreadsheetApp.getActiveSpreadsheet(),sheet=ss&&ss.getSheetByName(cfg.sheet);
@@ -1009,17 +1009,17 @@ function adminUpdateStatus_(d){
   var rowNumber=resolveAdminRecordRow_(sheet,d),headers=sheet.getRange(1,1,1,sheet.getLastColumn()).getValues()[0];
   var nameCol=headers.indexOf('Nama Kontingen')+1,statusCol=headers.indexOf('Status Verifikasi')+1,noteCol=headers.indexOf('Catatan Panitia')+1,dateCol=headers.indexOf('Diverifikasi Pada')+1,byCol=headers.indexOf('Diverifikasi Oleh')+1,revisionCol=headers.indexOf('Item Revisi')+1;
   var name=String(sheet.getRange(rowNumber,nameCol).getValue()||'');if(!name)throw new Error('Baris data kosong.');
-  if(status==='Perlu Revisi'){var filesColCheck=headers.indexOf('Berkas (link Drive)');var existingLabels=filesColCheck>=0?parsePortalFiles_(sheet.getRange(rowNumber,filesColCheck+1).getValue()).map(function(f){return f.label;}):[];revisionItems.forEach(function(item){if(item.indexOf('file|')===0&&existingLabels.indexOf(item.slice(5))<0)throw new Error('Dokumen yang dipilih tidak ditemukan pada arsip: '+item.slice(5));if(item.indexOf('field|')!==0&&item.indexOf('file|')!==0&&existingLabels.indexOf(item)<0)throw new Error('Item revisi tidak dikenali: '+item);});}
+  if(type==='kontingen'&&status==='Perlu Revisi'){var filesColCheck=headers.indexOf('Berkas (link Drive)');var existingLabels=filesColCheck>=0?parsePortalFiles_(sheet.getRange(rowNumber,filesColCheck+1).getValue()).map(function(f){return f.label;}):[];revisionItems.forEach(function(item){if(item.indexOf('file|')===0&&existingLabels.indexOf(item.slice(5))<0)throw new Error('Dokumen yang dipilih tidak ditemukan pada arsip: '+item.slice(5));if(item.indexOf('field|')!==0&&item.indexOf('file|')!==0&&existingLabels.indexOf(item)<0)throw new Error('Item revisi tidak dikenali: '+item);});}
   var currentStatus=statusCol?String(sheet.getRange(rowNumber,statusCol).getValue()||'Menunggu Verifikasi'):'Menunggu Verifikasi';
-  if(currentStatus==='Terverifikasi'&&status!=='Menunggu Verifikasi')throw new Error('Status sudah Terverifikasi. Batalkan verifikasi terlebih dahulu sebelum mengubah status.');
-  if(currentStatus!=='Terverifikasi'&&status==='Menunggu Verifikasi')throw new Error('Status saat ini bukan Terverifikasi.');
+  if(currentStatus==='Terverifikasi'&&status!=='Menunggu Verifikasi'&&!(type==='cabang'&&status==='Gugur'))throw new Error('Status sudah Terverifikasi. Batalkan verifikasi terlebih dahulu sebelum mengubah status.');
+  if(currentStatus!=='Terverifikasi'&&status==='Menunggu Verifikasi'&&type==='kontingen')throw new Error('Status saat ini bukan Terverifikasi.');
   var regCol=headers.indexOf('No. Registrasi')+1,branchCol=headers.indexOf('Cabang Lomba')+1,categoryCol=headers.indexOf('Kategori')+1;
   var now=new Date();sheet.getRange(rowNumber,statusCol).setValue(status);sheet.getRange(rowNumber,noteCol).setValue(note);sheet.getRange(rowNumber,dateCol).setValue(now);sheet.getRange(rowNumber,byCol).setValue(admin.user||'Admin');if(revisionCol)sheet.getRange(rowNumber,revisionCol).setValue(status==='Perlu Revisi'?JSON.stringify(revisionItems):'');
   invalidatePublicCache_('recap');
   var reg=regCol?sheet.getRange(rowNumber,regCol).getValue():'';
   adminAudit_(admin,'UBAH STATUS VERIFIKASI',type,rowNumber,reg,name+(type==='cabang'?' | '+String(sheet.getRange(rowNumber,branchCol).getValue()||'')+' / '+String(sheet.getRange(rowNumber,categoryCol).getValue()||''):'')+' | '+status+' | '+note);
   var emailNote=status==='Perlu Revisi'?note+'\nItem yang harus diperbaiki: '+revisionItems.map(revisionItemLabel_).join(', '):note;
-  emailPayload=currentStatus!==status&&status!=='Menunggu Verifikasi'?{token:d.token,type:type,recordId:d.recordId,status:status,note:emailNote}:null;
+  emailPayload=currentStatus!==status&&status!=='Menunggu Verifikasi'&&type==='kontingen'?{token:d.token,type:type,recordId:d.recordId,status:status,note:emailNote}:null;
   result={ok:true,message:'Status berhasil diperbarui.',status:status,updatedAt:Utilities.formatDate(now,perfTz_(),'dd-MM-yyyy HH:mm:ss')};
  }finally{lock.releaseLock();}
  // Email dikirim setelah status tersimpan dan lock dilepas. Kegagalan email tidak membatalkan keputusan admin.
@@ -1034,7 +1034,8 @@ function adminUpdateStatus_(d){
   }
  }else{
   result.emailSent=false;
-  if(type==='kontingen'&&status==='Terverifikasi'&&currentStatus!=='Terverifikasi'){
+  if(type==='cabang'&&currentStatus!==status){result.message+=' Keputusan cabang lomba tersimpan. Pemberitahuan dapat disampaikan melalui WhatsApp.';}
+  else if(type==='kontingen'&&status==='Terverifikasi'&&currentStatus!=='Terverifikasi'){
    result.message+=' Email verifikasi akan dikirim satu kali setelah PDF formulir dan seluruh lampiran selesai digabungkan.';
    result.emailPending=true;
   }else{
@@ -1918,7 +1919,7 @@ function getAvailableContingentNames_(){
  return result;
 }
 function getPublicRecap_(){
- var publicCacheKey='public_recap_v2';
+ var publicCacheKey='public_recap_v3';
  var publicCached=cacheGetJson_(publicCacheKey);if(publicCached)return publicCached;
  var ss=SpreadsheetApp.getActiveSpreadsheet();
  if(!ss)throw new Error('Database PORSENI tidak dapat diakses.');
@@ -1976,33 +1977,7 @@ function getPublicRecap_(){
   }
  }
 
- // Kontingen berstatus Ditolak diarsipkan agar dapat mendaftar ulang. Ambil snapshot khusus ini
- // agar status Gugur tetap dapat dihitung tanpa membaca data yang dihapus secara manual.
- var archiveSheet=ss.getSheetByName('Arsip Data Terhapus');
- if(archiveSheet&&archiveSheet.getLastRow()>=2){
-  var av=archiveSheet.getDataRange().getValues();
-  for(var ar=1;ar<av.length;ar++){
-   if(String(av[ar][2]||'')!=='kontingen — diizinkan daftar ulang')continue;
-   try{
-    var snap=JSON.parse(String(av[ar][5]||'{}')),ah=snap.headers||[],row=snap.values||[];
-    function archivedValue(key){var ix=ah.indexOf(key);return ix<0?'':row[ix];}
-    var archivedName=String(archivedValue('Nama Kontingen')||av[ar][4]||'').trim();
-    if(!archivedName)continue;
-    var archivedKey=normalizeEvent_(archivedName);
-    if(uniqueStatus[archivedKey])continue; // Pendaftaran aktif yang baru mengungguli snapshot lama.
-    if(normalizeVerificationStatus_(archivedValue('Status Verifikasi'))!=='ditolak')continue;
-    uniqueStatus[archivedKey]='Gugur';
-    var archivedBranches=String(archivedValue('Cabang Lomba')||'').trim();
-    archivedBranches.split(';').forEach(function(part){
-     part=String(part||'').trim();if(!part)return;
-     var match=part.match(/^(.*?)\s*\((.*?)\)\s*$/),branch=match?match[1].trim():part;
-     var cats=match?match[2].split(',').map(function(x){return x.trim();}).filter(Boolean):(KAT[branch]||[]);
-     var bk=normalizeEvent_(branch);if(!groups[bk])groups[bk]={cabang:branch,kategori:{}};
-     cats.forEach(function(cat){var ck=normalizeEvent_(cat);if(!ck)return;if(!groups[bk].kategori[ck])groups[bk].kategori[ck]={nama:cat,kontingen:[],_seen:{},jumlahKontingen:0,jumlahTerverifikasi:0,jumlahBelumTerverifikasi:0,jumlahGugur:0};var item=groups[bk].kategori[ck];if(!item._seen[archivedKey]){item._seen[archivedKey]=true;item.kontingen.push({nama:archivedName,status:'Gugur',berkasSudah:false,jumlahPeserta:0});item.jumlahKontingen++;item.jumlahGugur=(item.jumlahGugur||0)+1;}});
-    });
-   }catch(archiveParseError){console.warn('Snapshot kontingen gugur tidak dapat dibaca: '+archiveParseError);}
-  }
- }
+ // Data yang telah dihapus dari sheet aktif tidak dimunculkan kembali dari arsip.
 
  // Pastikan seluruh cabang dan kategori pada katalog tetap tampil, termasuk yang belum memiliki pendaftar.
  Object.keys(KAT).forEach(function(branch){
@@ -2034,6 +2009,22 @@ function getPublicRecap_(){
     verifiedItem.kontingen.push({nama:branchName,berkasSudah:true,jumlahPeserta:biJumlah>=0?(Number(branchValues[br][biJumlah])||0):0});
     verifiedItem.jumlahKontingen++;
    }
+  }
+ }
+
+ // Status publik cabang lomba mengikuti keputusan pada sheet Cabang: Terverifikasi, Gugur, atau belum diputuskan.
+ if(sub&&sub.getLastRow()>=2){
+  var activeBranchRows=sub.getDataRange().getValues(),abh=activeBranchRows[0];
+  var aiName=abh.indexOf('Nama Kontingen'),aiStatus=abh.indexOf('Status Verifikasi'),aiBranch=abh.indexOf('Cabang Lomba'),aiCategory=abh.indexOf('Kategori');
+  if(aiName>=0&&aiStatus>=0&&aiBranch>=0&&aiCategory>=0){
+   var branchDecision={};
+   for(var ax=1;ax<activeBranchRows.length;ax++){
+    var an=String(activeBranchRows[ax][aiName]||'').trim(),ab=String(activeBranchRows[ax][aiBranch]||'').trim(),ac=String(activeBranchRows[ax][aiCategory]||'').trim();
+    if(!an||!ab||!ac)continue;
+    var decision=normalizeVerificationStatus_(activeBranchRows[ax][aiStatus]);
+    branchDecision[normalizeEvent_(an)+'|'+normalizeEvent_(ab)+'|'+normalizeEvent_(ac)]=decision==='terverifikasi'?'Terverifikasi':(decision==='gugur'?'Gugur':'Belum Terverifikasi');
+   }
+   Object.keys(groups).forEach(function(bk){var g=groups[bk];Object.keys(g.kategori).forEach(function(ck){var item=g.kategori[ck];item.jumlahTerverifikasi=0;item.jumlahBelumTerverifikasi=0;item.jumlahGugur=0;item.kontingen.forEach(function(person){var key=normalizeEvent_(person.nama)+'|'+normalizeEvent_(g.cabang)+'|'+normalizeEvent_(item.nama);var st=branchDecision[key]||'Belum Terverifikasi';person.status=st;if(st==='Terverifikasi')item.jumlahTerverifikasi++;else if(st==='Gugur')item.jumlahGugur++;else item.jumlahBelumTerverifikasi++;});});});
   }
  }
 
