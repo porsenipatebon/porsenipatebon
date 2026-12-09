@@ -3068,7 +3068,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{
 <div class="sec">KONTINGEN DAN PESERTA YANG TELAH TERDAFTAR</div>
 <div class="recap-grid">
 <div class="about" id="recap-kontingen"><h3 class="recap-h">DATA KONTINGEN TERDAFTAR</h3><p class="hint">Memuat data kontingen…</p></div>
-<div class="about" id="recap-cabang"><h3 class="recap-h">DATA PESERTA CABANG LOMBA</h3><p class="hint">Memuat data peserta cabang lomba…</p></div>
+<div class="about" id="recap-cabang"><h3 class="recap-h">REKAP BERKAS CABANG LOMBA TERVERIFIKASI</h3><p class="hint">Memuat data peserta cabang lomba…</p></div>
 </div>
 <div class="recap-action"><a class="btn" href="#rekap-peserta" style="text-decoration:none;text-align:center">Lihat Rekap Lengkap Cabang Lomba <span aria-hidden="true">→</span></a></div>
 <div class="sec">LOKASI</div>
@@ -4330,9 +4330,9 @@ function renderPublicRecap(d){
 
  // Beranda memakai ringkasan pendaftaran seluruh cabang/kategori.
  // Jangan memakai summaryRows() karena fungsi itu untuk tabel detail nama kontingen dan status.
- var rows=d.ringkasanPendaftaran||d.ringkasan||[];
+ var rows=d.ringkasanBerkasTerverifikasi||[];
  var b=document.getElementById('recap-cabang');
- var note='Menampilkan jumlah kontingen yang mendaftar pada setiap cabang dan kategori lomba.';
+ var note='Menampilkan pengajuan cabang lomba yang berkasnya sudah disetujui dan berasal dari kontingen yang pendaftaran induknya juga sudah terverifikasi.';
  if(b)b.innerHTML='<h3 class="recap-h">DATA PESERTA CABANG LOMBA</h3>'+(rows.length?'<div class="recap-summary"><table><colgroup><col class="c-cab"><col class="c-kat"><col class="c-jml"></colgroup><thead><tr><th>Cabang lomba</th><th>Kategori</th><th>Jumlah kontingen</th></tr></thead><tbody>'+homepageSummaryRows(rows)+'</tbody></table><p class="hint">'+note+'</p></div>':'<p class="hint">Belum ada data pendaftaran cabang lomba.</p>');
 }
 var RK=null;
