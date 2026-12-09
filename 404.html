@@ -4279,7 +4279,6 @@ var CHAMPIONSHIP_STATE={finalized:false,finalizedAt:'',finalizedBy:''};
 var CHAMPIONSHIP_CATALOG=Object.keys(KAT).map(function(branch){return {cabang:branch,kategori:KAT[branch].slice()};});
 function applyPublicRecap(recap,fromCache){
  recap=recap||{};
- CHAMPIONSHIP_VERIFIED_CONTINGENTS=Array.isArray(recap.kontingen)?recap.kontingen.slice():CHAMPIONSHIP_VERIFIED_CONTINGENTS;
  renderPublicRecap(recap);
  if(recap.finalisasi)CHAMPIONSHIP_STATE=recap.finalisasi;
  if(recap.katalogLomba&&recap.katalogLomba.length)CHAMPIONSHIP_CATALOG=recap.katalogLomba;
@@ -4294,7 +4293,7 @@ function loadPublicRecap(force){
  if(PUBLIC_RECAP_LOADED&&!force)return Promise.resolve();if(PUBLIC_RECAP_PENDING)return PUBLIC_RECAP_PENDING;
  if(!SCRIPT_URL){var noUrl=document.querySelectorAll('#recap-kontingen,#recap-cabang');noUrl.forEach(function(el){var n=document.createElement('p');n.className='hint';n.textContent='Koneksi data pendaftaran belum dikonfigurasi.';el.appendChild(n);});return;}
  var first=force?null:readRecapCache();
- if(first){PUBLIC_RECAP_DATA=first.recap;applyPublicRecap(first.recap,false);}
+ if(first){PUBLIC_RECAP_DATA=first.recap;applyPublicRecap(first.recap,false);if(typeof renderHasil==='function')renderHasil(first.recap);}
  PUBLIC_RECAP_PENDING=(force?Promise.reject():loadPublicBootstrap())
   .then(function(b){if(!b||!b.recap)throw new Error('Rekap tidak ada di bootstrap');return b.recap;})
   .catch(function(){
@@ -4302,8 +4301,8 @@ function loadPublicRecap(force){
     .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
     .then(function(j){if(!j||!j.ok||!j.recap)throw new Error((j&&j.error)||'Server tidak mengirim data rekap.');return j.recap;});
   })
-  .then(function(recap){PUBLIC_RECAP_DATA=recap;applyPublicRecap(recap,false);PUBLIC_RECAP_LOADED=true;try{localStorage.setItem(RECAP_CACHE_KEY,JSON.stringify({savedAt:new Date().toISOString(),recap:recap}));}catch(e){}})
-  .catch(function(err){var cached=readRecapCache();if(cached&&cached.recap){PUBLIC_RECAP_DATA=cached.recap;applyPublicRecap(cached.recap,true);PUBLIC_RECAP_LOADED=true;}else{['recap-kontingen','recap-cabang'].forEach(function(id){var el=document.getElementById(id);if(el){var n=document.createElement('p');n.className='hint';n.textContent='Data belum dapat dimuat: '+(err&&err.message?err.message:'koneksi ke Apps Script gagal')+'. Periksa deployment dan izin akses Google Apps Script.';el.appendChild(n);}});}})
+  .then(function(recap){PUBLIC_RECAP_DATA=recap;applyPublicRecap(recap,false);PUBLIC_RECAP_LOADED=true;if(typeof renderHasil==='function')renderHasil(recap);try{localStorage.setItem(RECAP_CACHE_KEY,JSON.stringify({savedAt:new Date().toISOString(),recap:recap}));}catch(e){}})
+  .catch(function(err){var cached=readRecapCache();if(cached&&cached.recap){PUBLIC_RECAP_DATA=cached.recap;applyPublicRecap(cached.recap,true);PUBLIC_RECAP_LOADED=true;if(typeof renderHasil==='function')renderHasil(cached.recap);}else{['recap-kontingen','recap-cabang'].forEach(function(id){var el=document.getElementById(id);if(el){var n=document.createElement('p');n.className='hint';n.textContent='Data belum dapat dimuat: '+(err&&err.message?err.message:'koneksi ke Apps Script gagal')+'. Periksa deployment dan izin akses Google Apps Script.';el.appendChild(n);}});}})
   .then(function(){PUBLIC_RECAP_PENDING=null;});
  return PUBLIC_RECAP_PENDING;
 }
@@ -4392,7 +4391,6 @@ function renderParticipantRecap(){
  if(recap)observer.observe(recap);else loadPublicRecap();
 })();
 var refreshRecap=document.getElementById("refresh-recap");if(refreshRecap)refreshRecap.addEventListener("click",function(){loadParticipantRecap();loadPublicRecap(true);});
-var CHAMPIONSHIP_VERIFIED_CONTINGENTS=[];
 function renderHasil(sourceRecap){
  var gold=0,rows=MEDALS.slice().sort(function(x,y){return (Number(y.points)||((y.g||0)*5+(y.s||0)*3+(y.b||0)))-(Number(x.points)||((x.g||0)*5+(x.s||0)*3+(x.b||0)))||y.g-x.g||y.s-x.s||y.b-x.b||String(x.k).localeCompare(String(y.k),'id')});
  var ICN=['🥇','🥈','🥉'],CL=[['#ffc20e','#f7941d'],['#c3cfe0','#7d8ca5'],['#e8a46a','#b4622a']];
@@ -4402,7 +4400,7 @@ function renderHasil(sourceRecap){
  if(downloadBtn){var pdf=state.pdf||{};downloadBtn.hidden=!(state.finalized&&pdf.available&&pdf.downloadUrl);downloadBtn.href=(state.finalized&&pdf.available&&pdf.downloadUrl)?pdf.downloadUrl:'#';downloadBtn.setAttribute('download','HASIL_RESMI_PORSENI_2026.pdf');downloadBtn.target='_blank';downloadBtn.rel='noopener';}if(printNote)printNote.hidden=!!(state.finalized&&state.pdf&&state.pdf.available);
  document.getElementById('podium').innerHTML=[0,1,2].map(function(i){var r=rows[i];return '<div class="card reveal" style="--i:'+i+';--a:'+CL[i][0]+';--b:'+CL[i][1]+(r?'':';opacity:.75')+'"><span class="ic">'+ICN[i]+'</span><span class="t"><b>'+(r?esc(r.k):'Belum ada juara')+'</b><small>Juara Umum '+(i+1)+' · '+(r?(Number(r.points)||r.g*5+r.s*3+r.b)+' poin · 🥇'+r.g+' 🥈'+r.s+' 🥉'+r.b:'menunggu hasil lomba')+'</small></span></div>';}).join('')+'<p class="hint">'+(state.finalized?'Klasemen final':'Klasemen sementara')+' · '+gold+' medali emas tercatat'+(UPDATED?' · diperbarui '+esc(UPDATED):'')+'</p>';
  var recapSource=sourceRecap||PUBLIC_RECAP_DATA||{};
- var verifiedSource=Array.isArray(recapSource.kontingen)&&recapSource.kontingen.length?recapSource.kontingen:CHAMPIONSHIP_VERIFIED_CONTINGENTS;
+ var verifiedSource=Array.isArray(recapSource.kontingen)?recapSource.kontingen:[];
  function verifiedName(item){
   if(item&&typeof item==='object')return String(item.nama||item.name||item.kontingen||item.namaKontingen||'').trim();
   return String(item||'').trim();
@@ -4446,11 +4444,9 @@ function applyPublicChampionshipResults(data){
  if(data.catalog&&data.catalog.length)CHAMPIONSHIP_CATALOG=data.catalog;
  if(data.finalization)CHAMPIONSHIP_STATE=data.finalization;
  var results=data.results||{};
- if(Array.isArray(data.verifiedContingents))CHAMPIONSHIP_VERIFIED_CONTINGENTS=data.verifiedContingents.slice();
- if(PUBLIC_RECAP_DATA&&Array.isArray(CHAMPIONSHIP_VERIFIED_CONTINGENTS))PUBLIC_RECAP_DATA.kontingen=CHAMPIONSHIP_VERIFIED_CONTINGENTS.slice();
  MEDALS=Array.isArray(results.medals)?results.medals:[];
  UPDATED=new Date().toLocaleDateString('id-ID');
- renderHasil();
+ renderHasil(PUBLIC_RECAP_DATA);
  renderChampionshipDetails(Array.isArray(results.detail)?results.detail:[],CHAMPIONSHIP_CATALOG);
 }
 function loadPublicChampionshipResults(force){
@@ -4459,7 +4455,7 @@ function loadPublicChampionshipResults(force){
  if(!SCRIPT_URL)return Promise.reject(new Error('Koneksi server belum dikonfigurasi.'));
  CHAMPIONSHIP_RESULTS_PENDING=fetch(SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'public_championship_results',requestId:String(Date.now())})})
   .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
-  .then(function(j){if(!j||!j.ok||!j.results)throw new Error(j&&j.error||'Data hasil belum diterima dari server.');applyPublicChampionshipResults(j);CHAMPIONSHIP_RESULTS_LOADED=true;})
+  .then(function(j){if(!j||!j.ok||!j.results)throw new Error(j&&j.error||'Data hasil belum diterima dari server.');applyPublicChampionshipResults(j);CHAMPIONSHIP_RESULTS_LOADED=true;return loadPublicRecap().then(function(){renderHasil(PUBLIC_RECAP_DATA);});})
   .finally(function(){CHAMPIONSHIP_RESULTS_PENDING=null;});
  return CHAMPIONSHIP_RESULTS_PENDING;
 }
