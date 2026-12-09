@@ -1118,6 +1118,46 @@ html{scroll-behavior:smooth}
 .recap-home-counts{margin:8px 0 0;text-align:center;font-size:.88rem;color:#263449;line-height:1.6}.recap-home-counts b{font-weight:900}.recap-home-counts span{padding:0 5px;color:#94a3b8}.count-green{color:#16803d}.count-amber{color:#a16207}.count-red{color:#b42332}.recap-no-data{text-align:center!important;color:#64748b;font-style:italic}
 @media(max-width:700px){.recap-home-totals{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.recap-total{padding:11px 10px;gap:8px}.recap-total b{font-size:1.5rem}.recap-total span{font-size:.78rem}.recap-home-category{padding:0}.recap-home-counts{font-size:.78rem}.recap-table{min-width:390px}}
 
+
+/* Revisi 53: sembunyikan navbar bawah pada tampilan HP.
+   Tombol Navigasi mengambang tetap menjadi akses menu utama. */
+@media (max-width: 767px) {
+  .mobile-bottom-nav,
+  .bottom-nav,
+  .mobile-nav,
+  .nav-bottom,
+  .bottom-navigation,
+  #mobileBottomNav,
+  #mobile-bottom-nav,
+  #bottomNav,
+  #bottom-nav {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+  body {
+    padding-bottom: 0 !important;
+  }
+}
+
+
+/* Revisi 54: navbar bawah benar-benar dihilangkan pada HP.
+   Navigasi mengambang tetap menjadi satu-satunya tombol menu. */
+@media (max-width: 767px) {
+  nav.desk-nav {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+  body::after {
+    display: none !important;
+    content: none !important;
+  }
+  html, body, .page, footer {
+    padding-bottom: 0 !important;
+  }
+}
+
 </style>
 <style>
 /* Dialog konfirmasi, tombol batal unggah, catatan halaman cetak */
@@ -3024,7 +3064,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{
 
 <style id="porseni-guide-modal-v12">
 .guide-choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:24px 0 18px}.guide-choice-card{display:flex;align-items:center;gap:14px;padding:20px;border:1px solid #dce7f5;border-radius:18px;background:linear-gradient(145deg,#fff,#f5f9ff);color:#12336b;text-decoration:none;box-shadow:0 8px 24px rgba(11,45,114,.07);transition:.18s}.guide-choice-card:hover{transform:translateY(-2px);border-color:#8eb6eb}.guide-choice-card>span:nth-child(2){display:flex;flex:1;min-width:0;flex-direction:column;gap:7px}.guide-choice-card b{font-size:14px;line-height:1.4}.guide-choice-card small{font-size:12px;color:#667895;line-height:1.55}.guide-choice-icon{width:50px;height:50px;flex:0 0 50px;display:grid;place-items:center;border-radius:15px;background:#eaf3ff;font-size:25px}.guide-choice-arrow{font-size:26px;color:#2872c8}.guide-subpage .registration-guide{margin:18px 0;padding:clamp(16px,2.5vw,26px)}
-.porseni-help-fab{position:fixed;right:20px;bottom:20px;z-index:9990;border:0;border-radius:999px;background:linear-gradient(135deg,#0a63c9,#0b2d72);color:#fff;padding:13px 18px;font-weight:800;box-shadow:0 8px 24px rgba(11,45,114,.28);cursor:pointer}.porseni-guide-overlay{position:fixed;inset:0;z-index:10000;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(7,22,48,.62);backdrop-filter:blur(5px)}.porseni-guide-overlay.is-open{display:flex}.porseni-guide-modal{position:relative;width:min(620px,100%);max-height:min(88vh,760px);overflow:auto;border-radius:22px;background:#fff;padding:26px;box-shadow:0 24px 70px rgba(0,0,0,.28)}.porseni-guide-close{position:absolute;right:14px;top:12px;border:0;background:#edf3fb;color:#173b70;border-radius:50%;width:36px;height:36px;font-size:22px;cursor:pointer}.porseni-guide-modal h2{margin:4px 42px 8px 0;color:#0b2d72;font-size:23px}.porseni-guide-modal>p{color:#60718d;line-height:1.6;font-size:14px}.porseni-guide-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0}.porseni-guide-links a{display:block;padding:14px;border:1px solid #e0e9f5;border-radius:13px;text-decoration:none;color:#153d78;background:#f8fbff;font-weight:750;font-size:13px}.porseni-guide-links a small{display:block;margin-top:5px;color:#71809a;font-weight:400;line-height:1.45}.porseni-guide-modal .guide-footnote{font-size:12px;color:#72819a;margin:12px 0 0}@media(max-width:899px){.porseni-help-fab{right:13px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:1000;padding:11px 14px;max-width:calc(100vw - 30px)}.porseni-guide-modal{max-height:calc(100dvh - 36px)}}\n@media(max-width:650px){.guide-choice-grid,.porseni-guide-links{grid-template-columns:1fr}.guide-choice-card{padding:15px}.porseni-guide-modal{padding:22px 18px}.guide-subpage{width:calc(100% - 20px)!important;padding:20px 14px!important}}
+.porseni-help-fab{position:fixed;right:20px;bottom:20px;z-index:9990;width:58px;height:58px;display:flex;align-items:center;justify-content:center;border:0;border-radius:50%;background:linear-gradient(135deg,#0a63c9,#0b2d72);color:#fff;padding:0;font-size:25px;line-height:1;font-weight:800;box-shadow:0 8px 24px rgba(11,45,114,.28);cursor:pointer}.porseni-guide-overlay{position:fixed;inset:0;z-index:10000;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(7,22,48,.62);backdrop-filter:blur(5px)}.porseni-guide-overlay.is-open{display:flex}.porseni-guide-modal{position:relative;width:min(620px,100%);max-height:min(88vh,760px);overflow:auto;border-radius:22px;background:#fff;padding:26px;box-shadow:0 24px 70px rgba(0,0,0,.28)}.porseni-guide-close{position:absolute;right:14px;top:12px;border:0;background:#edf3fb;color:#173b70;border-radius:50%;width:36px;height:36px;font-size:22px;cursor:pointer}.porseni-guide-modal h2{margin:4px 42px 8px 0;color:#0b2d72;font-size:23px}.porseni-guide-modal>p{color:#60718d;line-height:1.6;font-size:14px}.porseni-guide-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0}.porseni-guide-links a{display:block;padding:14px;border:1px solid #e0e9f5;border-radius:13px;text-decoration:none;color:#153d78;background:#f8fbff;font-weight:750;font-size:13px}.porseni-guide-links a small{display:block;margin-top:5px;color:#71809a;font-weight:400;line-height:1.45}.porseni-guide-modal .guide-footnote{font-size:12px;color:#72819a;margin:12px 0 0}@media(max-width:899px){.porseni-help-fab{right:13px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:1000;width:56px;height:56px;padding:0;max-width:none;font-size:24px}.porseni-guide-modal{max-height:calc(100dvh - 36px)}}\n@media(max-width:650px){.guide-choice-grid,.porseni-guide-links{grid-template-columns:1fr}.guide-choice-card{padding:15px}.porseni-guide-modal{padding:22px 18px}.guide-subpage{width:calc(100% - 20px)!important;padding:20px 14px!important}}
 </style>
 </head>
 <body>
@@ -5659,7 +5699,7 @@ body.portal-logged-in .nav-register,body.portal-logged-in .portal-register-promp
  var overlay=document.createElement('div');overlay.id='porseni-help-overlay';overlay.className='porseni-guide-overlay';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-labelledby','porseni-help-title');
  overlay.innerHTML='<div class="porseni-guide-modal"><button type="button" class="porseni-guide-close" aria-label="Tutup panduan">×</button><div style="font-size:11px;letter-spacing:1.5px;font-weight:800;color:#e47718">MENU NAVIGASI · PORSENI 2026</div><h2 id="porseni-help-title">Navigasi Website</h2><p>Pilih halaman yang ingin dibuka. Tekan tombol Navigasi kembali untuk menutup menu ini.</p><div class="porseni-guide-links"><a href="#beranda">🏠 Beranda<small>Informasi utama, berita, dan akses cepat.</small></a><a href="#lokasi">📍 Info<small>Timeline, jadwal, rundown, denah, dan nomor urut.</small></a><a href="#dokumen">📚 Dokumen<small>Unduh SK, juknis, proposal, dan dokumen kegiatan.</small></a><a href="#hasil">🏆 Hasil<small>Lihat bagan pertandingan dan hasil kejuaraan.</small></a><a href="#portal-kontingen">🔐 Portal Kontingen<small>Akses dashboard menggunakan PIN kontingen.</small></a><a href="#panduan-pendaftaran">📝 Panduan Pendaftaran<small>Pilih panduan pendaftaran atau pengumpulan berkas.</small></a><a href="#daftar-kontingen">➕ Daftar Kontingen<small>Isi formulir pendaftaran kontingen.</small></a><a href="#berkas-cabang">📂 Pengumpulan Berkas<small>Masuk ke layanan pengumpulan berkas cabang.</small></a></div><p class="guide-footnote">Menu akan tertutup otomatis setelah halaman dipilih. Tekan tombol Navigasi untuk membuka atau menutup menu.</p></div>';
  document.body.appendChild(overlay);
- var fab=document.createElement('button');fab.type='button';fab.className='porseni-help-fab';fab.innerHTML='☰ Navigasi';fab.setAttribute('aria-label','Buka atau tutup menu navigasi website');document.body.appendChild(fab);
+ var fab=document.createElement('button');fab.type='button';fab.className='porseni-help-fab';fab.innerHTML='☰';fab.setAttribute('aria-label','Buka atau tutup menu navigasi website');document.body.appendChild(fab);
  function open(){overlay.classList.add('is-open');fab.setAttribute('aria-expanded','true');document.body.style.overflow='hidden';}
  function close(){overlay.classList.remove('is-open');fab.setAttribute('aria-expanded','false');document.body.style.overflow='';}
  fab.addEventListener('click',function(){if(overlay.classList.contains('is-open'))close();else open();});
