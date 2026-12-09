@@ -721,7 +721,7 @@ function doPost(e){
   if(d.action==='list_registered_contingents')return out({ok:true,names:getRegisteredContingentNames_()});
   if(d.action==='list_available_contingents')return out({ok:true,names:getAvailableContingentNames_()});
   if(d.action==='public_recap')return out({ok:true,recap:getPublicRecap_()});
-  if(d.action==='public_championship_results')return out({ok:true,results:getChampionshipResults_(),catalog:getChampionshipCatalog_(),finalization:getChampionshipFinalization_(),diagnostic:{backendVersion:'PORSENI-2026-V38-LIVE-CHAMPIONSHIP-RESULTS',servedAt:new Date().toISOString()}});
+  if(d.action==='public_championship_results'){var publicRecapForResults=getPublicRecap_();return out({ok:true,results:getChampionshipResults_(),catalog:getChampionshipCatalog_(),finalization:getChampionshipFinalization_(),verifiedContingents:Array.isArray(publicRecapForResults.kontingen)?publicRecapForResults.kontingen:[],diagnostic:{backendVersion:'PORSENI-2026-V39-CHAMPIONSHIP-VERIFIED-CONTINGENTS',verifiedContingentCount:Array.isArray(publicRecapForResults.kontingen)?publicRecapForResults.kontingen.length:0,servedAt:new Date().toISOString()}});}
   if(d.action==='lookup_cabang'){
    var lookupName=canonicalContingentName_(d.nama),approval=getContingentApproval_(lookupName),events=getRegisteredEvents_(lookupName);
    return out({ok:true,approval:approval,events:events});
