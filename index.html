@@ -3026,24 +3026,6 @@ a:focus-visible,button:focus-visible,summary:focus-visible{
 .guide-choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:24px 0 18px}.guide-choice-card{display:flex;align-items:center;gap:14px;padding:20px;border:1px solid #dce7f5;border-radius:18px;background:linear-gradient(145deg,#fff,#f5f9ff);color:#12336b;text-decoration:none;box-shadow:0 8px 24px rgba(11,45,114,.07);transition:.18s}.guide-choice-card:hover{transform:translateY(-2px);border-color:#8eb6eb}.guide-choice-card>span:nth-child(2){display:flex;flex:1;min-width:0;flex-direction:column;gap:7px}.guide-choice-card b{font-size:14px;line-height:1.4}.guide-choice-card small{font-size:12px;color:#667895;line-height:1.55}.guide-choice-icon{width:50px;height:50px;flex:0 0 50px;display:grid;place-items:center;border-radius:15px;background:#eaf3ff;font-size:25px}.guide-choice-arrow{font-size:26px;color:#2872c8}.guide-subpage .registration-guide{margin:18px 0;padding:clamp(16px,2.5vw,26px)}
 .porseni-help-fab{position:fixed;right:20px;bottom:20px;z-index:9990;border:0;border-radius:999px;background:linear-gradient(135deg,#0a63c9,#0b2d72);color:#fff;padding:13px 18px;font-weight:800;box-shadow:0 8px 24px rgba(11,45,114,.28);cursor:pointer}.porseni-guide-overlay{position:fixed;inset:0;z-index:10000;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(7,22,48,.62);backdrop-filter:blur(5px)}.porseni-guide-overlay.is-open{display:flex}.porseni-guide-modal{position:relative;width:min(620px,100%);max-height:min(88vh,760px);overflow:auto;border-radius:22px;background:#fff;padding:26px;box-shadow:0 24px 70px rgba(0,0,0,.28)}.porseni-guide-close{position:absolute;right:14px;top:12px;border:0;background:#edf3fb;color:#173b70;border-radius:50%;width:36px;height:36px;font-size:22px;cursor:pointer}.porseni-guide-modal h2{margin:4px 42px 8px 0;color:#0b2d72;font-size:23px}.porseni-guide-modal>p{color:#60718d;line-height:1.6;font-size:14px}.porseni-guide-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0}.porseni-guide-links a{display:block;padding:14px;border:1px solid #e0e9f5;border-radius:13px;text-decoration:none;color:#153d78;background:#f8fbff;font-weight:750;font-size:13px}.porseni-guide-links a small{display:block;margin-top:5px;color:#71809a;font-weight:400;line-height:1.45}.porseni-guide-modal .guide-footnote{font-size:12px;color:#72819a;margin:12px 0 0}@media(max-width:899px){.porseni-help-fab{right:13px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:1000;padding:11px 14px;max-width:calc(100vw - 30px)}.porseni-guide-modal{max-height:calc(100dvh - 36px)}}\n@media(max-width:650px){.guide-choice-grid,.porseni-guide-links{grid-template-columns:1fr}.guide-choice-card{padding:15px}.porseni-guide-modal{padding:22px 18px}.guide-subpage{width:calc(100% - 20px)!important;padding:20px 14px!important}}
 </style>
-
-<style id="revisi47-navigasi-mobile">
-.home-results-shortcut{width:100%;display:flex;align-items:center;gap:12px;margin:16px 0 8px;padding:14px 16px;border:1px solid #dce8f7;border-radius:16px;background:linear-gradient(110deg,#f3f8ff,#fff);color:#12366e;text-align:left;box-shadow:0 6px 18px rgba(11,45,114,.07);cursor:pointer}
-.home-results-shortcut>span:first-child{width:42px;height:42px;display:grid;place-items:center;flex:none;border-radius:13px;background:#fff0d6;font-size:22px}
-.home-results-shortcut>span:nth-child(2){display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
-.home-results-shortcut b{font:800 13px var(--display)}.home-results-shortcut small{font-size:11px;color:#6b7c96;line-height:1.4}.home-results-shortcut>span:last-child{font-size:24px;color:#3776c8}
-.nav-label-mobile{display:none}
-@media(max-width:600px){
- nav.desk-nav{display:none!important}
- body{padding-bottom:calc(88px + env(safe-area-inset-bottom))!important}
- html{scroll-padding-bottom:20px!important}
- .porseni-help-fab{left:50%!important;right:auto!important;bottom:calc(14px + env(safe-area-inset-bottom))!important;transform:translateX(-50%)!important;z-index:10020!important;min-width:154px!important;padding:12px 22px!important;border-radius:999px!important;box-shadow:0 8px 24px rgba(3,20,55,.28)!important;white-space:nowrap!important}
- .porseni-help-fab .help-label{display:none!important}.porseni-help-fab .nav-label-mobile{display:inline!important;font-weight:800!important}
- .porseni-guide-overlay{z-index:10030!important}
- .home-results-shortcut{margin-top:14px}
-}
-</style>
-
 </head>
 <body>
 <i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i>
@@ -4609,9 +4591,6 @@ renderConnectedTimeline(document.getElementById('tl-duta'),dutaEntries);
      if(el)actionGroup.appendChild(el);
    });
    if(actionGroup.children.length)homePanel.appendChild(actionGroup);
-   var resultsShortcut=document.createElement('button');resultsShortcut.type='button';resultsShortcut.className='home-results-shortcut';resultsShortcut.setAttribute('data-open-main-page','desk-hasil-kejuaraan');
-   resultsShortcut.innerHTML='<span aria-hidden="true">🏆</span><span><b>LIHAT HASIL KEJUARAAN</b><small>Klasemen juara dan hasil seluruh cabang lomba.</small></span><span aria-hidden="true">›</span>';
-   homePanel.appendChild(resultsShortcut);
  }
 
  /* REVISI 10: gabungkan informasi teknis ke halaman Info yang sebelumnya bernama Lokasi.
@@ -4656,16 +4635,8 @@ renderConnectedTimeline(document.getElementById('tl-duta'),dutaEntries);
    });
    var numberCard=document.createElement('a');numberCard.className='info-menu-card';numberCard.href='#berkas-peserta';
    numberCard.innerHTML='<span class="info-menu-icon">🔢</span><span class="info-menu-copy"><b>NOMOR URUT PESERTA</b><small>Lihat nomor urut dan berkas peserta hasil Technical Meeting.</small></span><span class="info-menu-arrow">›</span>';
-   grid.appendChild(numberCard);
-   var docsCard=document.createElement('button');docsCard.type='button';docsCard.className='info-menu-card';docsCard.setAttribute('data-open-main-page','desk-dokumen-penting');
-   docsCard.innerHTML='<span class="info-menu-icon">📚</span><span class="info-menu-copy"><b>DOKUMEN</b><small>Unduh SK, juknis, proposal, dan dokumen kegiatan.</small></span><span class="info-menu-arrow">›</span>';
-   grid.appendChild(docsCard);
-   var resultsCard=document.createElement('button');resultsCard.type='button';resultsCard.className='info-menu-card';resultsCard.setAttribute('data-open-main-page','desk-hasil-kejuaraan');
-   resultsCard.innerHTML='<span class="info-menu-icon">🏆</span><span class="info-menu-copy"><b>HASIL KEJUARAAN</b><small>Lihat klasemen juara dan hasil setiap cabang lomba.</small></span><span class="info-menu-arrow">›</span>';
-   grid.appendChild(resultsCard);
-   infoPanel.appendChild(grid);
+   grid.appendChild(numberCard);infoPanel.appendChild(grid);
  }
-
  var nav=document.createElement('nav');nav.className='desk-nav';nav.setAttribute('aria-label','Navigasi cepat');
  nav.innerHTML='<button type="button" data-target="desk-apa-itu-porseni"><span class="nav-ico" aria-hidden="true">⌂</span><span class="nav-label">Beranda</span></button><button type="button" data-target="desk-lokasi"><span class="nav-ico" aria-hidden="true">📍</span><span class="nav-label">Info</span></button><button type="button" data-target="desk-dokumen-penting"><span class="nav-ico" aria-hidden="true">▤</span><span class="nav-label">Dokumen</span></button><button type="button" data-target="desk-hasil-kejuaraan"><span class="nav-ico" aria-hidden="true">🏆</span><span class="nav-label">Hasil</span></button><button type="button" class="nav-portal" data-action="portal"><span class="nav-ico" aria-hidden="true">🔐</span><span class="nav-label">Portal Kontingen</span></button><button type="button" class="nav-register" data-action="kontingen">Daftar Kontingen ↗</button>';
  var head=home.querySelector('.head'); if(head)head.insertAdjacentElement('afterend',nav);
@@ -4724,8 +4695,6 @@ renderConnectedTimeline(document.getElementById('tl-duta'),dutaEntries);
  }
 
  home.addEventListener('click',function(e){
-   var mainPageCard=e.target.closest&&e.target.closest('[data-open-main-page]');
-   if(mainPageCard&&home.contains(mainPageCard)){e.preventDefault();activateDeskPage(mainPageCard.getAttribute('data-open-main-page'),true);return;}
    var card=e.target.closest&&e.target.closest('[data-open-info-page]');
    if(card&&home.contains(card)){e.preventDefault();activateDeskPage(card.getAttribute('data-open-info-page'),true);return;}
    var back=e.target.closest&&e.target.closest('[data-open-info-home]');
@@ -5652,9 +5621,9 @@ body.portal-logged-in .nav-register,body.portal-logged-in .portal-register-promp
 (function(){
  if(document.getElementById('porseni-help-overlay'))return;
  var overlay=document.createElement('div');overlay.id='porseni-help-overlay';overlay.className='porseni-guide-overlay';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-labelledby','porseni-help-title');
- overlay.innerHTML='<div class="porseni-guide-modal"><button type="button" class="porseni-guide-close" aria-label="Tutup panduan">×</button><div style="font-size:11px;letter-spacing:1.5px;font-weight:800;color:#e47718">NAVIGASI WEBSITE · PORSENI 2026</div><h2 id="porseni-help-title">Pilih Halaman yang Ingin Dibuka</h2><p>Akses cepat ke Beranda, Informasi, Dokumen, Hasil Kejuaraan, dan layanan kontingen.</p><div class="porseni-guide-links"><a href="#beranda">🏠 Beranda<small>Informasi utama, berita, dan akses cepat.</small></a><a href="#lokasi">📍 Info<small>Timeline, jadwal, rundown, denah, dan nomor urut.</small></a><a href="#dokumen">📚 Dokumen<small>Unduh SK, juknis, proposal, dan dokumen kegiatan.</small></a><a href="#hasil">🏆 Hasil<small>Lihat bagan pertandingan dan hasil kejuaraan.</small></a><a href="#portal-kontingen">🔐 Portal Kontingen<small>Akses dashboard menggunakan PIN kontingen.</small></a><a href="#panduan-pendaftaran">📝 Panduan Pendaftaran<small>Pilih panduan pendaftaran atau pengumpulan berkas.</small></a><a href="#daftar-kontingen">➕ Daftar Kontingen<small>Isi formulir pendaftaran kontingen.</small></a><a href="#berkas-cabang">📂 Pengumpulan Berkas<small>Masuk ke layanan pengumpulan berkas cabang.</small></a></div><p class="guide-footnote">Pilih menu untuk langsung membuka halaman yang dituju. Tekan tombol Navigasi di bawah untuk membuka menu ini kembali.</p></div>';
+ overlay.innerHTML='<div class="porseni-guide-modal"><button type="button" class="porseni-guide-close" aria-label="Tutup panduan">×</button><div style="font-size:11px;letter-spacing:1.5px;font-weight:800;color:#e47718">PUSAT BANTUAN · PORSENI 2026</div><h2 id="porseni-help-title">Selamat Datang di Website PORSENI 2026</h2><p>Gunakan panduan ini untuk menemukan informasi, dokumen, hasil perlombaan, dan layanan pendaftaran dengan lebih mudah.</p><div class="porseni-guide-links"><a href="#beranda">🏠 Beranda<small>Informasi utama, berita, dan akses cepat.</small></a><a href="#lokasi">📍 Info<small>Timeline, jadwal, rundown, denah, dan nomor urut.</small></a><a href="#dokumen">📚 Dokumen<small>Unduh SK, juknis, proposal, dan dokumen kegiatan.</small></a><a href="#hasil">🏆 Hasil<small>Lihat bagan pertandingan dan hasil kejuaraan.</small></a><a href="#portal-kontingen">🔐 Portal Kontingen<small>Akses dashboard menggunakan PIN kontingen.</small></a><a href="#panduan-pendaftaran">📝 Panduan Pendaftaran<small>Pilih panduan pendaftaran atau pengumpulan berkas.</small></a><a href="#daftar-kontingen">➕ Daftar Kontingen<small>Isi formulir pendaftaran kontingen.</small></a><a href="#berkas-cabang">📂 Pengumpulan Berkas<small>Masuk ke layanan pengumpulan berkas cabang.</small></a></div><p class="guide-footnote">Pilih salah satu menu di atas untuk langsung menuju halaman yang dituju. Panduan ini dapat dibuka kembali melalui tombol Bantuan di pojok bawah.</p></div>';
  document.body.appendChild(overlay);
- var fab=document.createElement('button');fab.type='button';fab.className='porseni-help-fab';fab.innerHTML='<span class="help-label">? Bantuan Website</span><span class="nav-label-mobile">☰ Navigasi</span>';fab.setAttribute('aria-label','Buka navigasi website');document.body.appendChild(fab);
+ var fab=document.createElement('button');fab.type='button';fab.className='porseni-help-fab';fab.innerHTML='☰ Navigasi';fab.setAttribute('aria-label','Buka navigasi website');document.body.appendChild(fab);
  function open(){overlay.classList.add('is-open');document.body.style.overflow='hidden';}
  function close(){overlay.classList.remove('is-open');document.body.style.overflow='';}
  fab.addEventListener('click',open);overlay.querySelector('.porseni-guide-close').addEventListener('click',close);
@@ -5664,5 +5633,44 @@ body.portal-logged-in .nav-register,body.portal-logged-in .portal-register-promp
  try{if(!localStorage.getItem('porseni_guide_welcomed_v12')){open();localStorage.setItem('porseni_guide_welcomed_v12','1');}}catch(_){/* Jika penyimpanan diblokir, tombol bantuan tetap tersedia. */}
 })();
 </script>
+
+<style id="mobile-navigation-final-position-v48">
+@media (max-width: 899px) {
+  /* Hilangkan dock lama sepenuhnya pada HP. */
+  #v-home.desk-page-mode nav.desk-nav,
+  nav.desk-nav {
+    display: none !important;
+  }
+
+  /* Tombol navigasi ringkas di kanan bawah, bukan di tengah layar. */
+  .porseni-help-fab {
+    position: fixed !important;
+    left: auto !important;
+    right: 12px !important;
+    top: auto !important;
+    bottom: calc(14px + env(safe-area-inset-bottom)) !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: 118px !important;
+    min-height: 0 !important;
+    padding: 9px 12px !important;
+    border-radius: 999px !important;
+    font-size: .72rem !important;
+    line-height: 1.15 !important;
+    white-space: nowrap !important;
+    box-shadow: 0 4px 14px rgba(11,45,114,.25) !important;
+    z-index: 10050 !important;
+  }
+
+  body,
+  body:has(#v-home.desk-page-mode) {
+    padding-bottom: calc(24px + env(safe-area-inset-bottom)) !important;
+  }
+}
+@media (min-width: 900px) {
+  .porseni-help-fab { right: 20px; bottom: 20px; }
+}
+</style>
+
 </body>
 </html>
