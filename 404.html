@@ -4400,7 +4400,9 @@ function renderHasil(sourceRecap){
  if(downloadBtn){var pdf=state.pdf||{};downloadBtn.hidden=!(state.finalized&&pdf.available&&pdf.downloadUrl);downloadBtn.href=(state.finalized&&pdf.available&&pdf.downloadUrl)?pdf.downloadUrl:'#';downloadBtn.setAttribute('download','HASIL_RESMI_PORSENI_2026.pdf');downloadBtn.target='_blank';downloadBtn.rel='noopener';}if(printNote)printNote.hidden=!!(state.finalized&&state.pdf&&state.pdf.available);
  document.getElementById('podium').innerHTML=[0,1,2].map(function(i){var r=rows[i];return '<div class="card reveal" style="--i:'+i+';--a:'+CL[i][0]+';--b:'+CL[i][1]+(r?'':';opacity:.75')+'"><span class="ic">'+ICN[i]+'</span><span class="t"><b>'+(r?esc(r.k):'Belum ada juara')+'</b><small>Juara Umum '+(i+1)+' · '+(r?(Number(r.points)||r.g*5+r.s*3+r.b)+' poin · 🥇'+r.g+' 🥈'+r.s+' 🥉'+r.b:'menunggu hasil lomba')+'</small></span></div>';}).join('')+'<p class="hint">'+(state.finalized?'Klasemen final':'Klasemen sementara')+' · '+gold+' medali emas tercatat'+(UPDATED?' · diperbarui '+esc(UPDATED):'')+'</p>';
  var recapSource=sourceRecap||PUBLIC_RECAP_DATA||{};
- var verifiedSource=Array.isArray(PUBLIC_VERIFIED_CONTINGENTS)?PUBLIC_VERIFIED_CONTINGENTS:(Array.isArray(recapSource.kontingen)?recapSource.kontingen:[]);
+ var recapVerifiedSource=Array.isArray(recapSource.kontingen)?recapSource.kontingen:[];
+ var directVerifiedSource=Array.isArray(PUBLIC_VERIFIED_CONTINGENTS)?PUBLIC_VERIFIED_CONTINGENTS:[];
+ var verifiedSource=recapVerifiedSource.length?recapVerifiedSource:directVerifiedSource;
  function verifiedName(item){
   if(item&&typeof item==='object')return String(item.nama||item.name||item.kontingen||item.namaKontingen||'').trim();
   return String(item||'').trim();
