@@ -4400,7 +4400,7 @@ function renderHasil(sourceRecap){
  if(downloadBtn){var pdf=state.pdf||{};downloadBtn.hidden=!(state.finalized&&pdf.available&&pdf.downloadUrl);downloadBtn.href=(state.finalized&&pdf.available&&pdf.downloadUrl)?pdf.downloadUrl:'#';downloadBtn.setAttribute('download','HASIL_RESMI_PORSENI_2026.pdf');downloadBtn.target='_blank';downloadBtn.rel='noopener';}if(printNote)printNote.hidden=!!(state.finalized&&state.pdf&&state.pdf.available);
  document.getElementById('podium').innerHTML=[0,1,2].map(function(i){var r=rows[i];return '<div class="card reveal" style="--i:'+i+';--a:'+CL[i][0]+';--b:'+CL[i][1]+(r?'':';opacity:.75')+'"><span class="ic">'+ICN[i]+'</span><span class="t"><b>'+(r?esc(r.k):'Belum ada juara')+'</b><small>Juara Umum '+(i+1)+' · '+(r?(Number(r.points)||r.g*5+r.s*3+r.b)+' poin · 🥇'+r.g+' 🥈'+r.s+' 🥉'+r.b:'menunggu hasil lomba')+'</small></span></div>';}).join('')+'<p class="hint">'+(state.finalized?'Klasemen final':'Klasemen sementara')+' · '+gold+' medali emas tercatat'+(UPDATED?' · diperbarui '+esc(UPDATED):'')+'</p>';
  var recapSource=sourceRecap||PUBLIC_RECAP_DATA||{};
- var verifiedSource=Array.isArray(recapSource.kontingen)?recapSource.kontingen:[];
+ var verifiedSource=Array.isArray(PUBLIC_VERIFIED_CONTINGENTS)?PUBLIC_VERIFIED_CONTINGENTS:(Array.isArray(recapSource.kontingen)?recapSource.kontingen:[]);
  function verifiedName(item){
   if(item&&typeof item==='object')return String(item.nama||item.name||item.kontingen||item.namaKontingen||'').trim();
   return String(item||'').trim();
@@ -4438,9 +4438,11 @@ function renderChampionshipDetails(items,catalog){
  var list=catalog&&catalog.length?catalog:CHAMPIONSHIP_CATALOG;
  root.innerHTML='<div class="champion-groups">'+list.map(function(group){return (group.kategori||[]).map(function(category){var x=saved[championshipKey(group.cabang)+'|'+championshipKey(category)]||{};var branchNorm=championshipKey(group.cabang),catNorm=championshipKey(category);var isBracket=branchNorm==='badminton'||branchNorm==='voli'||branchNorm==='pes ps3'||(branchNorm==='tenis meja'&&(/putra|putri/.test(catNorm)));var matchHref='./pertandingan.html?cabang='+encodeURIComponent(group.cabang)+'&kategori='+encodeURIComponent(category)+(isBracket?'&mode=bagan':'&mode=undi');var actionLabel=isBracket?'Lihat Bagan Pertandingan':'Lihat No Undi';return '<article class="champion-card"><h4>'+esc(prettyBranchName(group.cabang))+' · '+esc(prettyCategoryLabel(group.cabang,category,group.kategori||[]))+'</h4><p>🥇 <b>Juara 1:</b> '+(x.juara1?esc(x.juara1):'<span class="not-entered">Belum diinput</span>')+'</p><p>🥈 <b>Juara 2:</b> '+(x.juara2?esc(x.juara2):'<span class="not-entered">Belum diinput</span>')+'</p><p>🥉 <b>Juara 3:</b> '+(x.juara3?esc(x.juara3):'<span class="not-entered">Belum diinput</span>')+'</p>'+(x.updatedAt?'<small class="hint">Diperbarui '+esc(x.updatedAt)+'</small>':'')+'<a class="champion-result-link" href="'+matchHref+'" target="_self" data-championship-nav="1">'+actionLabel+' →</a></article>';}).join('');}).join('')+'</div>';
 }
+var PUBLIC_VERIFIED_CONTINGENTS=null;
 var CHAMPIONSHIP_RESULTS_PENDING=null,CHAMPIONSHIP_RESULTS_LOADED=false;
 function applyPublicChampionshipResults(data){
  data=data||{};
+ if(Array.isArray(data.verifiedContingents))PUBLIC_VERIFIED_CONTINGENTS=data.verifiedContingents;
  if(data.catalog&&data.catalog.length)CHAMPIONSHIP_CATALOG=data.catalog;
  if(data.finalization)CHAMPIONSHIP_STATE=data.finalization;
  var results=data.results||{};
