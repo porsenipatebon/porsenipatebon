@@ -4403,10 +4403,22 @@ function renderHasil(){
  var allNames=verifiedNames.slice();rows.forEach(function(r){if(r.k&&!allNames.some(function(n){return n.toLocaleLowerCase('id')===String(r.k).trim().toLocaleLowerCase('id');}))allNames.push(String(r.k).trim());});
  allNames.sort(function(a,b){var ra=medalByName[a.toLocaleLowerCase('id')],rb=medalByName[b.toLocaleLowerCase('id')];if(!!ra!==!!rb)return ra?-1:1;return String(a).localeCompare(String(b),'id');});
  var allRows=allNames.map(function(name){return medalByName[name.toLocaleLowerCase('id')]||{k:name,g:0,s:0,b:0,points:0};});
+ function medalPoints(r){var p=Number(r.points);return Number.isFinite(p)?p:((Number(r.g)||0)*5+(Number(r.s)||0)*3+(Number(r.b)||0));}
+ allRows.sort(function(a,b){return medalPoints(b)-medalPoints(a)||(Number(b.g)||0)-(Number(a.g)||0)||(Number(b.s)||0)-(Number(a.s)||0)||(Number(b.b)||0)-(Number(a.b)||0)||String(a.k||'').localeCompare(String(b.k||''),'id');});
  document.getElementById('rekap').innerHTML='<table class="tb"><thead><tr><th>#</th><th>Kontingen</th><th>🥇</th><th>🥈</th><th>🥉</th><th>Total Poin</th></tr></thead><tbody>'+(allRows.length?allRows.map(function(r,i){return '<tr><td>'+(i+1)+'</td><td>'+esc(r.k)+'</td><td>'+(Number(r.g)||0)+'</td><td>'+(Number(r.s)||0)+'</td><td>'+(Number(r.b)||0)+'</td><td><b>'+(Number(r.points)||((Number(r.g)||0)*5+(Number(r.s)||0)*3+(Number(r.b)||0)))+'</b></td></tr>'}).join(''):'<tr><td class="emp" colspan="6">Belum ada kontingen terverifikasi.</td></tr>')+'</tbody></table>';
 }
 renderHasil();
 renderChampionshipDetails([],CHAMPIONSHIP_CATALOG);
+(function(){
+ var root=document.getElementById('hasil-perlombaan');
+ if(!root)return;
+ root.addEventListener('click',function(e){
+  var link=e.target.closest&&e.target.closest('a[data-championship-nav="1"]');
+  if(!link)return;
+  e.preventDefault();
+  window.location.href=link.href;
+ });
+})();
 function championshipKey(value){
  return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ');
 }
@@ -4415,7 +4427,7 @@ function renderChampionshipDetails(items,catalog){
  items=Array.isArray(items)?items:[];window.__championshipDetails=items;
  var saved={};items.forEach(function(x){saved[championshipKey(x.cabang)+'|'+championshipKey(x.kategori)]=x;});
  var list=catalog&&catalog.length?catalog:CHAMPIONSHIP_CATALOG;
- root.innerHTML='<div class="champion-groups">'+list.map(function(group){return (group.kategori||[]).map(function(category){var x=saved[championshipKey(group.cabang)+'|'+championshipKey(category)]||{};var branchNorm=championshipKey(group.cabang),catNorm=championshipKey(category);var isBracket=branchNorm==='badminton'||branchNorm==='voli'||branchNorm==='pes ps3'||(branchNorm==='tenis meja'&&(/putra|putri/.test(catNorm)));var matchHref='pertandingan.html?cabang='+encodeURIComponent(group.cabang)+'&kategori='+encodeURIComponent(category)+(isBracket?'&mode=bagan':'&mode=undi');var actionLabel=isBracket?'Lihat Bagan Pertandingan':'Lihat No Undi';return '<article class="champion-card"><h4>'+esc(prettyBranchName(group.cabang))+' · '+esc(prettyCategoryLabel(group.cabang,category,group.kategori||[]))+'</h4><p>🥇 <b>Juara 1:</b> '+(x.juara1?esc(x.juara1):'<span class="not-entered">Belum diinput</span>')+'</p><p>🥈 <b>Juara 2:</b> '+(x.juara2?esc(x.juara2):'<span class="not-entered">Belum diinput</span>')+'</p><p>🥉 <b>Juara 3:</b> '+(x.juara3?esc(x.juara3):'<span class="not-entered">Belum diinput</span>')+'</p>'+(x.updatedAt?'<small class="hint">Diperbarui '+esc(x.updatedAt)+'</small>':'')+'<a class="champion-result-link" href="'+matchHref+'">'+actionLabel+' →</a></article>';}).join('');}).join('')+'</div>';
+ root.innerHTML='<div class="champion-groups">'+list.map(function(group){return (group.kategori||[]).map(function(category){var x=saved[championshipKey(group.cabang)+'|'+championshipKey(category)]||{};var branchNorm=championshipKey(group.cabang),catNorm=championshipKey(category);var isBracket=branchNorm==='badminton'||branchNorm==='voli'||branchNorm==='pes ps3'||(branchNorm==='tenis meja'&&(/putra|putri/.test(catNorm)));var matchHref='./pertandingan.html?cabang='+encodeURIComponent(group.cabang)+'&kategori='+encodeURIComponent(category)+(isBracket?'&mode=bagan':'&mode=undi');var actionLabel=isBracket?'Lihat Bagan Pertandingan':'Lihat No Undi';return '<article class="champion-card"><h4>'+esc(prettyBranchName(group.cabang))+' · '+esc(prettyCategoryLabel(group.cabang,category,group.kategori||[]))+'</h4><p>🥇 <b>Juara 1:</b> '+(x.juara1?esc(x.juara1):'<span class="not-entered">Belum diinput</span>')+'</p><p>🥈 <b>Juara 2:</b> '+(x.juara2?esc(x.juara2):'<span class="not-entered">Belum diinput</span>')+'</p><p>🥉 <b>Juara 3:</b> '+(x.juara3?esc(x.juara3):'<span class="not-entered">Belum diinput</span>')+'</p>'+(x.updatedAt?'<small class="hint">Diperbarui '+esc(x.updatedAt)+'</small>':'')+'<a class="champion-result-link" href="'+matchHref+'" target="_self" data-championship-nav="1">'+actionLabel+' →</a></article>';}).join('');}).join('')+'</div>';
 }
 var CHAMPIONSHIP_RESULTS_PENDING=null,CHAMPIONSHIP_RESULTS_LOADED=false;
 function applyPublicChampionshipResults(data){
