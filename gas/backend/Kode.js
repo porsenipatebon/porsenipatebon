@@ -721,7 +721,7 @@ function doPost(e){
   if(d.action==='list_registered_contingents')return out({ok:true,names:getRegisteredContingentNames_()});
   if(d.action==='list_available_contingents')return out({ok:true,names:getAvailableContingentNames_()});
   if(d.action==='public_recap')return out({ok:true,recap:getPublicRecap_()});
-  if(d.action==='public_championship_results')return out({ok:true,results:getChampionshipResults_(),catalog:getChampionshipCatalog_(),finalization:getChampionshipFinalization_(),verifiedContingents:getVerifiedContingentNames_(),diagnostic:{backendVersion:'PORSENI-2026-V39-CHAMPIONSHIP-WITH-VERIFIED-CONTINGENTS',servedAt:new Date().toISOString()}});
+  if(d.action==='public_championship_results')return out({ok:true,results:getChampionshipResults_(),catalog:getChampionshipCatalog_(),finalization:getChampionshipFinalization_(),diagnostic:{backendVersion:'PORSENI-2026-V38-LIVE-CHAMPIONSHIP-RESULTS',servedAt:new Date().toISOString()}});
   if(d.action==='lookup_cabang'){
    var lookupName=canonicalContingentName_(d.nama),approval=getContingentApproval_(lookupName),events=getRegisteredEvents_(lookupName);
    return out({ok:true,approval:approval,events:events});
@@ -1691,7 +1691,7 @@ function validate(d){
  if(d.type==='cabang'){
   if(registrationControls_().maintenanceCabang)throw new Error('Pendaftaran cabang lomba sedang ditutup sementara karena pemeliharaan/perbaikan sistem. Silakan coba kembali setelah panitia membuka pendaftaran.');
   var canonicalName=canonicalContingentName_(d.nama);
-  if(d.sessionToken){var branchSession=requireContingentSession_(d.sessionToken);if(normalizeEvent_(branchSession.nama)!==normalizeEvent_(canonicalName))throw new Error('Sesi portal tidak sesuai dengan nama kontingen.');}else{validateContingentPin_(canonicalName,d.pin);}
+  if(!d.sessionToken)throw new Error('Pengumpulan berkas cabang lomba hanya dapat dilakukan melalui Portal Kontingen. Silakan login menggunakan PIN resmi.');var branchSession=requireContingentSession_(d.sessionToken);if(normalizeEvent_(branchSession.nama)!==normalizeEvent_(canonicalName))throw new Error('Sesi portal tidak sesuai dengan nama kontingen.');
   var parentApproval=getContingentApproval_(canonicalName);
   if(parentApproval.status!=='Terverifikasi')throw new Error('Pengumpulan berkas cabang hanya dapat dilakukan setelah pendaftaran kontingen berstatus Terverifikasi. Status saat ini: '+parentApproval.status+'.');
  }
@@ -1918,29 +1918,6 @@ function getAvailableContingentNames_(){
  cachePutJson_(key,result,PUBLIC_CACHE_TTL_.recap);
  return result;
 }
-
-function getVerifiedContingentNames_(){
- var ss=SpreadsheetApp.getActiveSpreadsheet();
- if(!ss)throw new Error('Database PORSENI tidak dapat diakses.');
- var sh=ss.getSheetByName(CFG.kontingen.sheet);
- if(!sh||sh.getLastRow()<2)return [];
- var values=sh.getDataRange().getValues(),headers=values[0];
- var nameIx=headers.indexOf('Nama Kontingen'),statusIx=headers.indexOf('Status Verifikasi');
- if(nameIx<0||statusIx<0)throw new Error('Kolom Nama Kontingen atau Status Verifikasi tidak ditemukan pada sheet Kontingen.');
- var seen={},names=[];
- for(var i=1;i<values.length;i++){
-  var name=String(values[i][nameIx]||'').trim();
-  var status=String(values[i][statusIx]||'').trim();
-  if(!name||!isVerifiedStatus_(status))continue;
-  var key=normalizeEvent_(name);
-  if(!key||seen[key])continue;
-  seen[key]=true;
-  names.push(name);
- }
- names.sort(function(a,b){return a.localeCompare(b,'id');});
- return names;
-}
-
 function getPublicRecap_(){
  var publicCacheKey='public_recap_v3';
  var publicCached=cacheGetJson_(publicCacheKey);if(publicCached)return publicCached;
