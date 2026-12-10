@@ -671,6 +671,7 @@ function doPost(e){
   if(d.action==='admin_news_image_upload')return out(adminNewsImageUpload_(d));
   if(d.action==='admin_news_delete')return out(adminNewsDelete_(d));
   if(d.action==='admin_set_public_recap_mode')return out(adminSetPublicRecapMode_(d));
+  if(d.action==='admin_set_missing_branch_status')return out(adminSetMissingBranchStatus_(d));
   if(d.action==='admin_update_status')return out(adminUpdateStatus_(d));
   if(d.action==='admin_update_record')return out(adminUpdateRecord_(d));
   if(d.action==='admin_replace_file')return out(adminReplaceFile_(d));
@@ -966,6 +967,45 @@ function migrateOldNewsImagesToPorseniFolder_(){
 function adminNewsSave_(d){var admin=requireAdmin_(d.token),x=d.news||{},judul=String(x.judul||'').trim(),isi=String(x.isi||'').trim();if(!judul||!isi)throw new Error('Judul dan isi berita wajib diisi.');if(judul.length>180||isi.length>20000)throw new Error('Judul maksimal 180 karakter dan isi maksimal 20.000 karakter.');var status=x.status==='Terbit'?'Terbit':'Draft',tanggal=String(x.tanggal||Utilities.formatDate(new Date(),perfTz_(),'yyyy-MM-dd'));if(!/^\d{4}-\d{2}-\d{2}$/.test(tanggal))throw new Error('Tanggal berita tidak valid.');var sh=newsSheet_(),rows=newsRows_(),id=String(x.id||'').trim(),existing=rows.filter(function(n){return n.id===id;})[0],row=[id||Utilities.getUuid(),tanggal,String(x.kategori||'Pengumuman').slice(0,50),judul,String(x.ringkasan||'').slice(0,500),isi,String(x.gambar||'').trim(),status,admin.user||'Admin',new Date()];if(existing)sh.getRange(existing.row,1,1,row.length).setValues([row]);else sh.appendRow(row);invalidatePublicCache_('news');logSecurityEvent_(admin.user,'KELOLA BERITA',status,judul);return {ok:true,message:existing?'Berita berhasil diperbarui.':'Berita berhasil ditambahkan.',news:row[0]};}
 function adminNewsDelete_(d){var admin=requireAdmin_(d.token),id=String(d.id||'');if(!id)throw new Error('ID berita tidak ditemukan.');var sh=newsSheet_(),n=newsRows_().filter(function(x){return x.id===id;})[0];if(!n)throw new Error('Berita tidak ditemukan.');sh.deleteRow(n.row);invalidatePublicCache_('news');logSecurityEvent_(admin.user,'HAPUS BERITA','BERHASIL',n.judul);return {ok:true,message:'Berita berhasil dihapus.'};}
 
+
+var MISSING_BRANCH_STATUS_SHEET_='Status Gugur Cabang';
+function missingBranchStatusSheet_(){
+ var ss=SpreadsheetApp.getActiveSpreadsheet(),sh=ss.getSheetByName(MISSING_BRANCH_STATUS_SHEET_);
+ if(!sh){sh=ss.insertSheet(MISSING_BRANCH_STATUS_SHEET_);sh.getRange(1,1,1,10).setValues([['ID Status','ID Kontingen','Nomor Registrasi','Nama Kontingen','Cabang Lomba','Kategori','Status','Catatan','Diperbarui Pada','Diperbarui Oleh']]);sh.setFrozenRows(1);}
+ return sh;
+}
+function readMissingBranchStatuses_(){
+ var sh=missingBranchStatusSheet_();if(sh.getLastRow()<2)return [];
+ var rows=sh.getRange(2,1,sh.getLastRow()-1,10).getValues();
+ return rows.map(function(r,i){return {rowNumber:i+2,id:String(r[0]||''),contingentId:String(r[1]||''),nomor:String(r[2]||''),nama:String(r[3]||''),cabang:String(r[4]||''),kategori:String(r[5]||''),status:String(r[6]||''),catatan:String(r[7]||''),updatedAt:r[8]?Utilities.formatDate(new Date(r[8]),perfTz_(),'dd-MM-yyyy HH:mm:ss'):'',updatedBy:String(r[9]||'')};}).filter(function(x){return x.status==='Gugur';});
+}
+function adminSetMissingBranchStatus_(d){
+ var admin=requireAdmin_(d.token),status=String(d.status||''),contingentId=String(d.contingentId||'').trim(),branch=String(d.cabang||'').trim(),category=String(d.kategori||'').trim(),name=String(d.nama||'').trim(),reg=String(d.nomor||'').trim(),note=String(d.note||'').trim().slice(0,1000);
+ if(['Gugur','Dibatalkan'].indexOf(status)<0)throw new Error('Status tindakan tidak valid.');
+ if(!contingentId||!branch||!category||!name)throw new Error('Identitas kontingen, cabang, dan kategori wajib tersedia.');
+ var lock=LockService.getScriptLock();lock.waitLock(15000);
+ try{
+  var kontSheet=SpreadsheetApp.getActiveSpreadsheet().getSheetByName(CFG.kontingen.sheet);
+  if(!kontSheet)throw new Error('Sheet Kontingen tidak ditemukan.');
+  var kh=kontSheet.getRange(1,1,1,kontSheet.getLastColumn()).getValues()[0],idCol=kh.indexOf('ID Data')+1;
+  if(!idCol)throw new Error('Kolom ID Data pada sheet Kontingen tidak ditemukan.');
+  var ids=kontSheet.getRange(2,idCol,Math.max(0,kontSheet.getLastRow()-1),1).getValues();
+  var valid=false;for(var i=0;i<ids.length;i++){if(String(ids[i][0]||'')===contingentId){valid=true;break;}}
+  if(!valid)throw new Error('Kontingen tidak ditemukan atau sudah dihapus. Muat ulang dashboard.');
+  var sh=missingBranchStatusSheet_(),last=sh.getLastRow(),values=last>=2?sh.getRange(2,1,last-1,10).getValues():[];
+  var target=-1;
+  for(var j=0;j<values.length;j++){
+   if(String(values[j][1]||'')===contingentId&&normalizeChoiceText_(values[j][4])===normalizeChoiceText_(branch)&&normalizeChoiceText_(values[j][5])===normalizeChoiceText_(category)){target=j+2;break;}
+  }
+  var now=new Date(),id='MB-'+Utilities.getUuid();
+  if(target<0){target=sh.getLastRow()+1;sh.getRange(target,1,1,10).setValues([[id,contingentId,reg,name,branch,category,status,note,now,admin.user||'Admin']]);}
+  else{var existing=sh.getRange(target,1,1,10).getValues()[0];sh.getRange(target,1,1,10).setValues([[existing[0]||id,contingentId,reg,name,branch,category,status,note,now,admin.user||'Admin']]);}
+  adminAudit_(admin,status==='Gugur'?'TANDAI GUGUR TANPA BERKAS':'BATALKAN STATUS GUGUR', 'cabang',target,reg,name+' | '+branch+' / '+category+' | '+status+(note?' | '+note:''));
+  return {ok:true,message:status==='Gugur'?'Status Gugur berhasil ditetapkan.':'Status Gugur berhasil dibatalkan.',status:status};
+ }finally{lock.releaseLock();}
+}
+function normalizeChoiceText_(value){return String(value||'').toLowerCase().normalize?String(value||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim():String(value||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();}
+
 function adminDashboard_(token){
  requireAdmin_(token);
  var kont=adminReadSheet_(CFG.kontingen.sheet,'kontingen',false),cabang=adminReadSheet_(CFG.cabang.sheet,'cabang',false);
@@ -975,7 +1015,7 @@ function adminDashboard_(token){
  all.forEach(function(x){if(x.status==='Terverifikasi')counts.terverifikasi++;else if(x.status==='Perlu Revisi')counts.revisi++;else if(x.status==='Ditolak'||x.status==='Gugur')counts.ditolak++;else counts.menunggu++;});
  // Permohonan perubahan tidak ditampilkan pada dashboard utama; jangan baca sheet dan
  // jangan lakukan lookup data kontingen berulang untuk setiap tiket saat login.
- return {ok:true,counts:counts,kontingen:kont,cabang:cabang,changeRequests:[],registration:registrationControls_(),modeRekapPublik:getPublicRecapMode_(),updatedAt:Utilities.formatDate(new Date(),perfTz_(),'dd-MM-yyyy HH:mm:ss')};
+ return {ok:true,counts:counts,kontingen:kont,cabang:cabang,missingBranchStatuses:readMissingBranchStatuses_(),changeRequests:[],registration:registrationControls_(),modeRekapPublik:getPublicRecapMode_(),updatedAt:Utilities.formatDate(new Date(),perfTz_(),'dd-MM-yyyy HH:mm:ss')};
 }
 function resolveAdminRecordRow_(sheet,d){
  if(!sheet)throw new Error('Sheet data tidak ditemukan.');
@@ -1691,7 +1731,7 @@ function validate(d){
  if(d.type==='cabang'){
   if(registrationControls_().maintenanceCabang)throw new Error('Pendaftaran cabang lomba sedang ditutup sementara karena pemeliharaan/perbaikan sistem. Silakan coba kembali setelah panitia membuka pendaftaran.');
   var canonicalName=canonicalContingentName_(d.nama);
-  if(!d.sessionToken)throw new Error('Pengumpulan berkas cabang lomba hanya dapat dilakukan melalui Portal Kontingen. Silakan login menggunakan PIN resmi.');var branchSession=requireContingentSession_(d.sessionToken);if(normalizeEvent_(branchSession.nama)!==normalizeEvent_(canonicalName))throw new Error('Sesi portal tidak sesuai dengan nama kontingen.');
+  if(d.sessionToken){var branchSession=requireContingentSession_(d.sessionToken);if(normalizeEvent_(branchSession.nama)!==normalizeEvent_(canonicalName))throw new Error('Sesi portal tidak sesuai dengan nama kontingen.');}else{validateContingentPin_(canonicalName,d.pin);}
   var parentApproval=getContingentApproval_(canonicalName);
   if(parentApproval.status!=='Terverifikasi')throw new Error('Pengumpulan berkas cabang hanya dapat dilakukan setelah pendaftaran kontingen berstatus Terverifikasi. Status saat ini: '+parentApproval.status+'.');
  }
