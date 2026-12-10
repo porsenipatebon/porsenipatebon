@@ -1001,6 +1001,7 @@ function adminSetMissingBranchStatus_(d){
   if(target<0){target=sh.getLastRow()+1;sh.getRange(target,1,1,10).setValues([[id,contingentId,reg,name,branch,category,status,note,now,admin.user||'Admin']]);}
   else{var existing=sh.getRange(target,1,1,10).getValues()[0];sh.getRange(target,1,1,10).setValues([[existing[0]||id,contingentId,reg,name,branch,category,status,note,now,admin.user||'Admin']]);}
   adminAudit_(admin,status==='Gugur'?'TANDAI GUGUR TANPA BERKAS':'BATALKAN STATUS GUGUR', 'cabang',target,reg,name+' | '+branch+' / '+category+' | '+status+(note?' | '+note:''));
+  invalidatePublicCache_('recap');
   return {ok:true,message:status==='Gugur'?'Status Gugur berhasil ditetapkan.':'Status Gugur berhasil dibatalkan.',status:status};
  }finally{lock.releaseLock();}
 }
@@ -2063,6 +2064,17 @@ function getPublicRecap_(){
     if(!an||!ab||!ac)continue;
     var decision=normalizeVerificationStatus_(activeBranchRows[ax][aiStatus]);
     branchDecision[normalizeEvent_(an)+'|'+normalizeEvent_(ab)+'|'+normalizeEvent_(ac)]=decision==='terverifikasi'?'Terverifikasi':(decision==='gugur'?'Gugur':'Belum Terverifikasi');
+   }
+   // Gabungkan status Gugur dari sheet terpisah untuk kontingen yang belum mengunggah berkas.
+   // Status aktif saja yang dibaca; baris Dibatalkan tetap tersimpan sebagai riwayat.
+   var missingStatusSheet=ss.getSheetByName(MISSING_BRANCH_STATUS_SHEET_);
+   if(missingStatusSheet&&missingStatusSheet.getLastRow()>=2){
+    var missingRows=missingStatusSheet.getRange(2,1,missingStatusSheet.getLastRow()-1,10).getValues();
+    missingRows.forEach(function(mr){
+     if(String(mr[6]||'')!=='Gugur')return;
+     var mn=String(mr[3]||'').trim(),mb=String(mr[4]||'').trim(),mc=String(mr[5]||'').trim();
+     if(mn&&mb&&mc)branchDecision[normalizeEvent_(mn)+'|'+normalizeEvent_(mb)+'|'+normalizeEvent_(mc)]='Gugur';
+    });
    }
    Object.keys(groups).forEach(function(bk){var g=groups[bk];Object.keys(g.kategori).forEach(function(ck){var item=g.kategori[ck];item.jumlahTerverifikasi=0;item.jumlahBelumTerverifikasi=0;item.jumlahGugur=0;item.kontingen.forEach(function(person){var key=normalizeEvent_(person.nama)+'|'+normalizeEvent_(g.cabang)+'|'+normalizeEvent_(item.nama);var st=branchDecision[key]||'Belum Terverifikasi';person.status=st;if(st==='Terverifikasi')item.jumlahTerverifikasi++;else if(st==='Gugur')item.jumlahGugur++;else item.jumlahBelumTerverifikasi++;});});});
   }
