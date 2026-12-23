@@ -3873,6 +3873,7 @@ function participantRule(){
  if(b==="Badminton")return {min:2,max:2,exact:true,desc:"Badminton ganda campuran: wajib 2 orang, terdiri dari 1 putra (L) dan 1 putri (P)."};
  if(b==="Paduan suara")return {min:11,max:11,exact:true,choir:true,desc:"Paduan suara: wajib 11 orang, terdiri dari 1 dirigen (bebas gender) dan 10 penyanyi campuran putra-putri."};
  if(b==="Rebana")return {min:1,max:15,desc:"Rebana: maksimal 15 orang, komposisi gender bebas."};
+ if(b==="Parade Gelar Budaya")return {min:1,max:20,desc:"Parade Gelar Budaya: maksimal 20 orang. Komposisi gender bebas, boleh putra, putri, maupun gabungan."};
  if(b==="PES PS3")return {min:1,max:1,desc:"PES PS3: kategori tunggal bebas, wajib memilih jenis kelamin Putra atau Putri."};
  if(b==="LCC")return {min:3,max:3,exact:true,desc:"LCC: wajib tepat 3 orang. Komposisi bebas: 3 putra, 3 putri, atau gabungan putra dan putri."};
  if(b==="Karya ilmiah")return {min:1,max:3,mixed:true,desc:"Karya ilmiah: maksimal 3 orang dan wajib terdiri dari putra dan putri."};
@@ -4392,7 +4393,7 @@ function renderParticipantRecap(){
  if(news)observer.observe(news);else loadPublicNews();
  if(recap)observer.observe(recap);else loadPublicRecap();
 })();
-var refreshRecap=document.getElementById("refresh-recap");if(refreshRecap)refreshRecap.addEventListener("click",function(){loadParticipantRecap();loadPublicRecap(true);});
+var refreshRecap=document.getElementById("refresh-recap");if(refreshRecap)refreshRecap.addEventListener("click",function(){loadParticipantRecap();loadPublicRecap(true);loadPublicChampionshipResults(true).catch(function(){});});
 function renderHasil(sourceRecap){
  var gold=0,rows=MEDALS.slice().sort(function(x,y){return (Number(y.points)||((y.g||0)*5+(y.s||0)*3+(y.b||0)))-(Number(x.points)||((x.g||0)*5+(x.s||0)*3+(x.b||0)))||y.g-x.g||y.s-x.s||y.b-x.b||String(x.k).localeCompare(String(y.k),'id')});
  var ICN=['🥇','🥈','🥉'],CL=[['#ffc20e','#f7941d'],['#c3cfe0','#7d8ca5'],['#e8a46a','#b4622a']];
@@ -4402,7 +4403,7 @@ function renderHasil(sourceRecap){
  if(downloadBtn){var pdf=state.pdf||{};downloadBtn.hidden=!(state.finalized&&pdf.available&&pdf.downloadUrl);downloadBtn.href=(state.finalized&&pdf.available&&pdf.downloadUrl)?pdf.downloadUrl:'#';downloadBtn.setAttribute('download','HASIL_RESMI_PORSENI_2026.pdf');downloadBtn.target='_blank';downloadBtn.rel='noopener';}if(printNote)printNote.hidden=!!(state.finalized&&state.pdf&&state.pdf.available);
  document.getElementById('podium').innerHTML=[0,1,2].map(function(i){var r=rows[i];return '<div class="card reveal" style="--i:'+i+';--a:'+CL[i][0]+';--b:'+CL[i][1]+(r?'':';opacity:.75')+'"><span class="ic">'+ICN[i]+'</span><span class="t"><b>'+(r?esc(r.k):'Belum ada juara')+'</b><small>Juara Umum '+(i+1)+' · '+(r?(Number(r.points)||r.g*5+r.s*3+r.b)+' poin · 🥇'+r.g+' 🥈'+r.s+' 🥉'+r.b:'menunggu hasil lomba')+'</small></span></div>';}).join('')+'<p class="hint">'+(state.finalized?'Klasemen final':'Klasemen sementara')+' · '+gold+' medali emas tercatat'+(UPDATED?' · diperbarui '+esc(UPDATED):'')+'</p>';
  var recapSource=sourceRecap||PUBLIC_RECAP_DATA||{};
- var verifiedSource=Array.isArray(recapSource.kontingen)?recapSource.kontingen:[];
+ var verifiedSource=Array.isArray(recapSource.kontingenTerdaftar)?recapSource.kontingenTerdaftar:(Array.isArray(recapSource.kontingen)?recapSource.kontingen:[]);
  function verifiedName(item){
   if(item&&typeof item==='object')return String(item.nama||item.name||item.kontingen||item.namaKontingen||'').trim();
   return String(item||'').trim();
@@ -4416,7 +4417,7 @@ function renderHasil(sourceRecap){
  function medalPoints(r){var p=Number(r.points);return Number.isFinite(p)?p:((Number(r.g)||0)*5+(Number(r.s)||0)*3+(Number(r.b)||0));}
  var allRows=allNames.map(function(name){return medalByName[nameKey(name)]||{k:name,g:0,s:0,b:0,points:0};});
  allRows.sort(function(a,b){return medalPoints(b)-medalPoints(a)||(Number(b.g)||0)-(Number(a.g)||0)||(Number(b.s)||0)-(Number(a.s)||0)||(Number(b.b)||0)-(Number(a.b)||0)||String(a.k||'').localeCompare(String(b.k||''),'id');});
- document.getElementById('rekap').innerHTML='<table class="tb"><thead><tr><th>#</th><th>Kontingen</th><th>🥇</th><th>🥈</th><th>🥉</th><th>Total Poin</th></tr></thead><tbody>'+(allRows.length?allRows.map(function(r,i){return '<tr><td>'+(i+1)+'</td><td>'+esc(r.k)+'</td><td>'+(Number(r.g)||0)+'</td><td>'+(Number(r.s)||0)+'</td><td>'+(Number(r.b)||0)+'</td><td><b>'+(Number(r.points)||((Number(r.g)||0)*5+(Number(r.s)||0)*3+(Number(r.b)||0)))+'</b></td></tr>'}).join(''):'<tr><td class="emp" colspan="6">Belum ada kontingen terverifikasi.</td></tr>')+'</tbody></table>';
+ document.getElementById('rekap').innerHTML='<div class="recap-table-wrap"><table class="tb"><thead><tr><th>Peringkat</th><th>Kontingen</th><th>🥇</th><th>🥈</th><th>🥉</th><th>Total Medali</th><th>Total Poin</th></tr></thead><tbody>'+(allRows.length?allRows.map(function(r,i){var g=Number(r.g)||0,s=Number(r.s)||0,b=Number(r.b)||0,total=g+s+b,points=Number(r.points)||g*5+s*3+b;return '<tr><td><b>'+(i+1)+'</b></td><td>'+esc(r.k)+'</td><td>'+g+'</td><td>'+s+'</td><td>'+b+'</td><td><b>'+total+'</b></td><td><b>'+points+'</b></td></tr>'}).join(''):'<tr><td class="emp" colspan="7">Belum ada kontingen yang mendaftar.</td></tr>')+'</tbody></table></div><p class="hint">Peringkat diperbarui otomatis berdasarkan total poin (emas 5, perak 3, perunggu 1). Jika poin sama, urutan ditentukan dari jumlah emas, perak, lalu perunggu.</p>';
 }
 renderHasil();
 renderChampionshipDetails([],CHAMPIONSHIP_CATALOG);
