@@ -4289,7 +4289,7 @@ function applyPublicRecap(recap,fromCache){
  if(fromCache){['recap-kontingen','recap-cabang'].forEach(function(id){var el=document.getElementById(id);if(el){var n=document.createElement('p');n.className='hint cache-note';n.textContent='Menampilkan data terakhir yang berhasil dimuat. Hubungkan kembali server untuk memperbarui data.';el.appendChild(n);}});}
 }
 var PUBLIC_RECAP_LOADED=false,PUBLIC_RECAP_PENDING=null,PUBLIC_RECAP_DATA=null;
-var RECAP_CACHE_KEY='PORSENI_2026_PUBLIC_RECAP_V2';
+var RECAP_CACHE_KEY='PORSENI_2026_PUBLIC_RECAP_V3';
 function readRecapCache(){try{var c=JSON.parse(localStorage.getItem(RECAP_CACHE_KEY)||'null');return c&&c.recap?c:null;}catch(e){return null;}}
 function loadPublicRecap(force){
  if(PUBLIC_RECAP_LOADED&&!force)return Promise.resolve();if(PUBLIC_RECAP_PENDING)return PUBLIC_RECAP_PENDING;

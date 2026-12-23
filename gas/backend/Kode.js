@@ -215,7 +215,7 @@ function invalidatePublicCache_(kind){
  perfResetProps_();
  try{
   var keys=['public_boot_v2','public_boot_v3'];
-  if(!kind||kind==='recap')keys.push('public_recap_v4','public_recap_v3','public_recap_v2','registered_contingents_v2','available_contingents_v2','public_recap_v1','registered_contingents_v1','available_contingents_v1');
+  if(!kind||kind==='recap')keys.push('public_recap_v5','public_recap_v4','public_recap_v3','public_recap_v2','registered_contingents_v2','available_contingents_v2','public_recap_v1','registered_contingents_v1','available_contingents_v1');
   if(!kind||kind==='news')keys.push('public_news_v2','public_news_v1');
   CacheService.getScriptCache().removeAll(keys);
  }catch(e){console.warn('Invalidasi cache publik gagal: '+e);}
@@ -1919,7 +1919,7 @@ function getAvailableContingentNames_(){
  return result;
 }
 function getPublicRecap_(){
- var publicCacheKey='public_recap_v4';
+ var publicCacheKey='public_recap_v5';
  var publicCached=cacheGetJson_(publicCacheKey);if(publicCached)return publicCached;
  var ss=SpreadsheetApp.getActiveSpreadsheet();
  if(!ss)throw new Error('Database PORSENI tidak dapat diakses.');
