@@ -48,7 +48,7 @@ function cachePutJson_(key,obj,ttl){
 }
 /** Satu permintaan untuk seluruh data beranda: status pendaftaran, rekap, berita, dan daftar kontingen. */
 function getPublicBootstrap_(){
- var key='public_boot_v2',cached=cacheGetJson_(key);if(cached)return cached;
+ var key='public_boot_v3',cached=cacheGetJson_(key);if(cached)return cached;
  var boot={registration:registrationControls_(),recap:getPublicRecap_(),news:[]};
  try{boot.news=getPublicNews_();}catch(newsErr){boot.newsError=String(newsErr&&newsErr.message||newsErr);}
  try{boot.registeredNames=getRegisteredContingentNames_();boot.availableNames=getAvailableContingentNames_();}catch(listErr){}
@@ -214,8 +214,8 @@ function logSecurityEvent_(actor,activity,status,detail){
 function invalidatePublicCache_(kind){
  perfResetProps_();
  try{
-  var keys=['public_boot_v2'];
-  if(!kind||kind==='recap')keys.push('public_recap_v3','public_recap_v2','registered_contingents_v2','available_contingents_v2','public_recap_v1','registered_contingents_v1','available_contingents_v1');
+  var keys=['public_boot_v2','public_boot_v3'];
+  if(!kind||kind==='recap')keys.push('public_recap_v4','public_recap_v3','public_recap_v2','registered_contingents_v2','available_contingents_v2','public_recap_v1','registered_contingents_v1','available_contingents_v1');
   if(!kind||kind==='news')keys.push('public_news_v2','public_news_v1');
   CacheService.getScriptCache().removeAll(keys);
  }catch(e){console.warn('Invalidasi cache publik gagal: '+e);}
@@ -1919,12 +1919,12 @@ function getAvailableContingentNames_(){
  return result;
 }
 function getPublicRecap_(){
- var publicCacheKey='public_recap_v3';
+ var publicCacheKey='public_recap_v4';
  var publicCached=cacheGetJson_(publicCacheKey);if(publicCached)return publicCached;
  var ss=SpreadsheetApp.getActiveSpreadsheet();
  if(!ss)throw new Error('Database PORSENI tidak dapat diakses.');
  var sh=ss.getSheetByName(CFG.kontingen.sheet),sub=ss.getSheetByName(CFG.cabang.sheet);
- var mode=getPublicRecapMode_(),names=[],seenNames={},approvedNames={},groups={},verifiedBranchGroups={},statusCounts={},uniqueStatus={};
+ var mode=getPublicRecapMode_(),names=[],seenNames={},allRegisteredNames=[],seenRegisteredNames={},approvedNames={},groups={},verifiedBranchGroups={},statusCounts={},uniqueStatus={};
  var diagnostic={backendVersion:'PORSENI-2026-V37-PUBLIC-RECAP-BRANCH-VERIFIED',sheetKontingen:!!sh,sheetCabang:!!sub,totalBarisKontingen:sh?Math.max(0,sh.getLastRow()-1):0,totalBarisCabang:sub?Math.max(0,sub.getLastRow()-1):0};
  if(sh)ensureAdminColumns_(sh);
  if(sub)ensureAdminColumns_(sub);
@@ -1938,7 +1938,7 @@ function getPublicRecap_(){
    var name=String(values[r][iNama]||'').trim(),status=String(values[r][iStatus]||'').trim();
    var statusKey=normalizeVerificationStatus_(status)||'(kosong)';
    statusCounts[statusKey]=(statusCounts[statusKey]||0)+1;
-   if(name)uniqueStatus[normalizeEvent_(name)]=isVerifiedStatus_(status)?'Terverifikasi':(statusKey==='ditolak'?'Gugur':'Belum Terverifikasi');
+   if(name){var normalizedRegistration=normalizeEvent_(name);uniqueStatus[normalizedRegistration]=isVerifiedStatus_(status)?'Terverifikasi':(statusKey==='ditolak'?'Gugur':'Belum Terverifikasi');if(normalizedRegistration&&!seenRegisteredNames[normalizedRegistration]){seenRegisteredNames[normalizedRegistration]=true;allRegisteredNames.push(name);}}
    if(!name)continue;
    var normName=normalizeEvent_(name),isApproved=isVerifiedStatus_(status);
    if(isApproved){
@@ -2044,6 +2044,7 @@ function getPublicRecap_(){
   return result;
  }
  names.sort(function(a,b){return a.localeCompare(b,'id');});
+ allRegisteredNames.sort(function(a,b){return a.localeCompare(b,'id');});
  var cabang=finalizeGroups_(groups),cabangBerkasTerverifikasi=finalizeGroups_(verifiedBranchGroups);
  var ringkasan=[],ringkasanPendaftaran=[],ringkasanBerkasTerverifikasi=[];
  cabang.forEach(function(g){g.kategori.forEach(function(k){
@@ -2061,7 +2062,7 @@ function getPublicRecap_(){
  diagnostic.modeRekapPublik=mode;
  var finalState=getChampionshipFinalization_();finalState.pdf=getPublicChampionshipPdf_();
  var globalCounts={mendaftar:Object.keys(uniqueStatus).length,terverifikasi:0,belumTerverifikasi:0,gugur:0};Object.keys(uniqueStatus).forEach(function(n){if(uniqueStatus[n]==='Terverifikasi')globalCounts.terverifikasi++;else if(uniqueStatus[n]==='Gugur')globalCounts.gugur++;else globalCounts.belumTerverifikasi++;});
- var publicResult={kontingen:names,jumlahKontingen:names.length,jumlahKontingenMendaftar:globalCounts.mendaftar,jumlahKontingenTerverifikasi:globalCounts.terverifikasi,jumlahKontingenBelumTerverifikasi:globalCounts.belumTerverifikasi,jumlahKontingenGugur:globalCounts.gugur,cabang:cabang,cabangBerkasTerverifikasi:cabangBerkasTerverifikasi,ringkasan:ringkasan,ringkasanPendaftaran:ringkasanPendaftaran,ringkasanBerkasTerverifikasi:ringkasanBerkasTerverifikasi,modeRekapPublik:mode,diagnostik:diagnostic,hasil:getChampionshipResults_(),katalogLomba:getChampionshipCatalog_(),finalisasi:finalState};
+ var publicResult={kontingen:names,kontingenTerdaftar:allRegisteredNames,jumlahKontingen:names.length,jumlahKontingenMendaftar:globalCounts.mendaftar,jumlahKontingenTerverifikasi:globalCounts.terverifikasi,jumlahKontingenBelumTerverifikasi:globalCounts.belumTerverifikasi,jumlahKontingenGugur:globalCounts.gugur,cabang:cabang,cabangBerkasTerverifikasi:cabangBerkasTerverifikasi,ringkasan:ringkasan,ringkasanPendaftaran:ringkasanPendaftaran,ringkasanBerkasTerverifikasi:ringkasanBerkasTerverifikasi,modeRekapPublik:mode,diagnostik:diagnostic,hasil:getChampionshipResults_(),katalogLomba:getChampionshipCatalog_(),finalisasi:finalState};
  cachePutJson_(publicCacheKey,publicResult,PUBLIC_CACHE_TTL_.recap);
  return publicResult;
 }
