@@ -144,7 +144,7 @@ function sendPorseniEmail_(mailOptions) {
 
   GmailApp.sendEmail(to, subject, body, options);
 }
-var MAX_FILES = 40;
+var MAX_FILES = 45;
 var MAX_FILE_BYTES = 10 * 1024 * 1024;
 var MAX_TOTAL_BYTES = 25 * 1024 * 1024;
 var DRIVE_PATH = ['PORSENI PATEBON', 'PORSENI 2026'];
@@ -2330,22 +2330,21 @@ function getRegisteredEvents_(nama,kontValues,branchValues){
 }
 function validateParticipantRules_(branch,list){
  var count=list.length,limit=1;
- if(branch==='Voli'){list.forEach(function(p){p.gender='L';});}
+ if(branch==='Parade Gelar Budaya')limit=20;
  list.forEach(function(p,i){if(p.gender!=='L'&&p.gender!=='P')throw new Error(branch==='PES PS3'?'Peserta PES PS3 wajib memilih jenis kelamin Putra atau Putri.':'Jenis kelamin peserta '+(i+1)+' wajib dipilih.');});
  if(branch==='PES PS3'&&count!==1)throw new Error('PES PS3 merupakan kategori tunggal: hanya 1 peserta per kontingen.');
  if(branch==='Voli')limit=12;
- else if(branch==='Rebana'||branch==='Parade Gelar Budaya')limit=(branch==='Rebana'?15:20);
+ else if(branch==='Rebana')limit=15;
  else if(branch==='LCC'||branch==='Karya ilmiah')limit=3;
  else if(branch==='Badminton')limit=2;
  else if(branch==='Paduan suara')limit=11;
  if(count>limit)throw new Error('Jumlah peserta '+branch+' melebihi batas maksimal '+limit+' orang.');
- if(branch==='LCC'&&count!==3)throw new Error('LCC wajib tepat 3 orang peserta. Komposisi putra dan putri bebas.');
  if(branch==='Badminton'){
   if(count!==2)throw new Error('Badminton ganda campuran wajib tepat 2 orang: 1 putra dan 1 putri.');
   if(list.filter(function(p){return p.gender==='L';}).length!==1||list.filter(function(p){return p.gender==='P';}).length!==1)throw new Error('Badminton ganda campuran wajib 1 putra (L) dan 1 putri (P).');
  }else if(branch==='Voli'){
   if(list.some(function(p){return p.gender!=='L';}))throw new Error('Peserta voli wajib seluruhnya putra (L).');
- }else if(branch==='Karya ilmiah'){
+ }else if(branch==='LCC'||branch==='Karya ilmiah'){
   if(!list.some(function(p){return p.gender==='L';})||!list.some(function(p){return p.gender==='P';}))throw new Error(branch+' wajib terdiri dari peserta putra dan putri.');
  }else if(branch==='Paduan suara'){
   if(count!==11)throw new Error('Paduan suara wajib tepat 11 orang: 1 dirigen dan 10 penyanyi.');
