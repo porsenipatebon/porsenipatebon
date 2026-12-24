@@ -5640,58 +5640,57 @@ body.portal-logged-in .nav-register,body.portal-logged-in .portal-register-promp
 })();
 </script>
 
-<style id="fix-info-hub-desktop-v13">
-/* Info hub: pengantar menjadi satu baris penuh, kartu tersusun di bawahnya. */
-@media (min-width:900px){
-  #v-home>.desk-panel[data-panel="informasi"]{
-    display:block!important;
-    grid-column:1/-1!important;
-    grid-row:auto!important;
-    width:100%;
-    min-width:0;
-    padding:0!important;
-    background:transparent!important;
-    border:0!important;
-    box-shadow:none!important;
-  }
-  #v-home>.desk-panel[data-panel="informasi"]>.info-hub-intro{
-    display:block!important;
-    width:100%!important;
-    max-width:none!important;
-    padding:8px 2px 18px!important;
-    margin:0!important;
-  }
-  #v-home>.desk-panel[data-panel="informasi"]>.info-hub-intro .sec{
-    width:100%;
-    margin:0 0 10px!important;
-  }
-  #v-home>.desk-panel[data-panel="informasi"]>.info-hub-intro p{
-    max-width:850px;
-    margin:0!important;
-    line-height:1.65;
-  }
-  #v-home>.desk-panel[data-panel="informasi"]>.info-menu-grid{
-    display:grid!important;
-    width:100%!important;
+
+<style id="fix-info-hub-layout-v14">
+/* Koreksi selector sesuai struktur aktual: panel Info memiliki id desk-lokasi,
+   bukan data-panel="informasi". Berlaku untuk desktop dan mobile. */
+#v-home.desk-page-mode > #desk-lokasi.desk-page-active{
+  display:block!important;
+  grid-column:1/-1!important;
+  grid-row:auto!important;
+  width:100%!important;
+  min-width:0!important;
+  padding:0!important;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+#v-home.desk-page-mode > #desk-lokasi.desk-page-active > .info-hub-intro{
+  display:block!important;
+  width:100%!important;
+  max-width:none!important;
+  margin:0!important;
+  padding:8px 0 18px!important;
+}
+#v-home.desk-page-mode > #desk-lokasi.desk-page-active > .info-menu-grid{
+  display:grid!important;
+  width:100%!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:14px!important;
+  margin:8px 0 20px!important;
+  align-items:stretch!important;
+}
+#v-home.desk-page-mode > #desk-lokasi.desk-page-active > .info-menu-grid > .info-menu-card{
+  min-width:0!important;
+  min-height:112px!important;
+  height:100%!important;
+}
+@media(min-width:900px){
+  #v-home.desk-page-mode > #desk-lokasi.desk-page-active > .info-menu-grid{
     grid-template-columns:repeat(3,minmax(0,1fr))!important;
     gap:16px!important;
-    margin:0!important;
-    align-items:stretch;
   }
-  #v-home>.desk-panel[data-panel="informasi"]>.info-menu-grid>.info-menu-card{
-    min-width:0;
-    min-height:116px;
-    height:100%;
-    padding:20px;
-    border-radius:18px;
-  }
-  #v-home>.desk-panel[data-panel="informasi"]>.info-menu-grid .info-menu-copy{
-    min-width:0;
+  #v-home.desk-page-mode > #desk-lokasi.desk-page-active > .info-hub-intro p{
+    max-width:850px!important;
   }
 }
-@media (min-width:900px) and (max-width:1120px){
-  #v-home>.desk-panel[data-panel="informasi"]>.info-menu-grid{
-    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+@media(max-width:600px){
+  #v-home.desk-page-mode > #desk-lokasi.desk-page-active > .info-menu-grid{
+    grid-template-columns:1fr!important;
+    gap:10px!important;
+  }
+  #v-home.desk-page-mode > #desk-lokasi.desk-page-active > .info-menu-grid > .info-menu-card{
+    min-height:92px!important;
   }
 }
 </style>
