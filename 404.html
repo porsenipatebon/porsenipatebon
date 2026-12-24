@@ -4408,7 +4408,7 @@ function renderHasil(sourceRecap){
   if(item&&typeof item==='object')return String(item.nama||item.name||item.kontingen||item.namaKontingen||'').trim();
   return String(item||'').trim();
  }
- function nameKey(value){return String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLocaleLowerCase('id').replace(/\\s+/g,' ').trim();}
+ function nameKey(value){return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('id').replace(/\s+/g,' ').trim();}
  var medalByName={};
  rows.forEach(function(r){var key=nameKey(r.k);if(key)medalByName[key]=r;});
  var allNames=[],seenNames={};
