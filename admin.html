@@ -730,13 +730,19 @@ function saveRecord(){if(!selected)return;var fields={};document.querySelectorAl
    }else fields[key]=vals.slice(0,last+1).map(function(value,i){return (i+1)+'. '+String(value||'');}).join('\n');
   });
  }
- var btn=$('saveRecord');btn.disabled=true;btn.textContent='Menyimpan…';call({action:'admin_update_record',token:token,type:selected.type,rowNumber:selected.rowNumber,recordId:selected.recordId,fields:fields}).then(function(j){selected._pendingAddedParticipants=[];toast(j.message);return call({action:'admin_rebuild_registration_pdf',token:token,type:selected.type,rowNumber:selected.rowNumber,recordId:selected.recordId});}).then(function(j){toast(j.message);return loadData();}).then(function(){$('detailOverlay').classList.add('hidden');}).catch(function(err){toast(err.message);}).finally(function(){btn.disabled=false;btn.textContent='Simpan perubahan data';});}
+ var btn=$('saveRecord'),recordType=selected.type,recordId=selected.recordId,recordRow=selected.rowNumber;btn.disabled=true;btn.textContent='Menyimpan…';
+ call({action:'admin_update_record',token:token,type:recordType,rowNumber:recordRow,recordId:recordId,fields:fields})
+ .then(function(j){selected._pendingAddedParticipants=[];toast((j.message||'Data peserta berhasil disimpan.')+' Menyusun ulang PDF formulir…');return call({action:'admin_rebuild_registration_pdf',token:token,type:recordType,rowNumber:recordRow,recordId:recordId});})
+ .then(function(j){toast((j.message||'PDF formulir berhasil diperbarui.')+' Jika PDF lampiran sedang diproses, tautannya akan tersedia setelah antrean selesai.');return loadData();})
+ .then(function(){var latest=(recordType==='kontingen'?data.kontingen:data.cabang).filter(function(x){return x.recordId===recordId;})[0];if(latest){selected=latest;openDetail(latest.type,latest.rowNumber);}else $('detailOverlay').classList.add('hidden');})
+ .catch(function(err){toast('Data mungkin sudah tersimpan, tetapi pembaruan PDF gagal: '+err.message+' Gunakan tombol “Bangun Ulang PDF” untuk mencoba kembali.');})
+ .finally(function(){btn.disabled=false;btn.textContent='Simpan perubahan data';});}
 function rebuildRegistrationPdf(){
  if(!selected)return;
  if(!window.confirm('Bangun ulang PDF formulir untuk '+selected.nama+' berdasarkan data dan berkas terbaru? PDF lama akan diganti setelah versi baru siap.'))return;
  var btn=$('rebuildPdf');btn.disabled=true;btn.textContent='Menyusun PDF…';
  call({action:'admin_rebuild_registration_pdf',token:token,type:selected.type,rowNumber:selected.rowNumber,recordId:selected.recordId})
- .then(function(j){toast(j.message||'Pembangunan ulang PDF dijadwalkan.');return loadData();})
+ .then(function(j){toast((j.message||'PDF formulir berhasil dibangun ulang.')+' PDF lampiran, jika ada, diproses melalui antrean terpisah.');return loadData();})
  .then(function(){var latest=(selected.type==='kontingen'?data.kontingen:data.cabang).filter(function(x){return x.recordId===selected.recordId;})[0];if(latest){selected=latest;openDetail(latest.type,latest.rowNumber);}})
  .catch(function(err){toast(err.message);})
  .finally(function(){if($('rebuildPdf')){$('rebuildPdf').disabled=false;$('rebuildPdf').textContent='Bangun Ulang PDF';}});
