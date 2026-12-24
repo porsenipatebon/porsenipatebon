@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b2d72">
+<title>Videotron Hasil Kejuaraan | PORSENI 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+ --navy:#0b2d72;--blue:#0a63c9;--cyan:#12a9e8;--orange:#f7941d;
+ --yellow:#ffc20e;--red:#e8312f;--ink:#0c2358;--muted:#4b5f8a;
+ --white:#fff;--pale:#eef5ff;--display:Montserrat,Arial,sans-serif;
+ --body:Rajdhani,"Segoe UI",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden}
+body{font-family:var(--body);color:var(--ink);background:#071b49}
+#screen{position:relative;width:100vw;height:100vh;min-height:320px;overflow:hidden;
+ background:radial-gradient(ellipse at 82% 5%,rgba(18,169,232,.18),transparent 34%),
+ radial-gradient(ellipse at 8% 100%,rgba(247,148,29,.16),transparent 32%),
+ linear-gradient(128deg,#f9fbff 0%,#edf5ff 52%,#fff8eb 100%);}
+#screen:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.22;
+ background-image:linear-gradient(120deg,transparent 0 48%,rgba(10,99,201,.08) 48.2% 48.5%,transparent 48.7%),
+ radial-gradient(circle at 1px 1px,rgba(11,45,114,.22) 1px,transparent 1.5px);background-size:100% 100%,24px 24px}
+.topline{height:1.1%;min-height:5px;background:linear-gradient(90deg,var(--red),var(--orange),var(--yellow),var(--cyan),var(--blue),#6a49c8)}
+.header{position:absolute;z-index:2;top:3.2%;left:3.2%;right:3.2%;height:13%;display:flex;align-items:center;gap:1.5vw}
+.logo{height:100%;width:auto;max-width:10%;object-fit:contain;filter:drop-shadow(0 4px 6px #0b2d7220)}
+.brand{min-width:0}
+.brand-kicker{font:800 clamp(10px,1.05vw,24px)/1 var(--display);letter-spacing:.19em;color:var(--blue)}
+.brand-title{font:900 clamp(22px,2.5vw,58px)/.98 var(--display);letter-spacing:.02em;color:var(--navy);margin-top:.3em}
+.brand-theme{font:700 clamp(13px,1.35vw,31px)/1.1 var(--body);color:#b56a00;letter-spacing:.04em;margin-top:.2em}
+.header-right{margin-left:auto;text-align:right;align-self:center}
+.header-right strong{display:block;font:800 clamp(13px,1.25vw,29px)/1.1 var(--display);color:var(--navy)}
+.header-right span{font:700 clamp(11px,1vw,23px)/1.2 var(--body);color:var(--muted)}
+.main{position:absolute;z-index:1;left:3.2%;right:3.2%;top:19%;bottom:10%}
+.view{position:absolute;inset:0;opacity:0;transform:translateX(1.2%);transition:opacity .65s ease,transform .65s ease;pointer-events:none}
+.view.active{opacity:1;transform:none;pointer-events:auto}
+.section-head{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:1.8%;gap:2vw}
+.eyebrow{font:800 clamp(11px,1.05vw,25px)/1 var(--display);letter-spacing:.2em;color:var(--orange);text-transform:uppercase}
+.section-title{font:900 clamp(24px,3vw,70px)/1.02 var(--display);color:var(--navy);margin-top:.35em;letter-spacing:-.035em}
+.section-note{font:700 clamp(12px,1.05vw,25px)/1.2 var(--body);color:var(--muted);text-align:right}
+.leader-layout{height:78%;display:grid;grid-template-columns:1.05fr 1.6fr;gap:2.2%;align-items:stretch}
+.champion-card{position:relative;overflow:hidden;border-radius:2.1vw;padding:3.4% 4%;color:white;
+ background:linear-gradient(140deg,#0b2d72 0%,#0a63c9 62%,#12a9e8 100%);
+ box-shadow:0 1.2vw 2.5vw rgba(11,45,114,.18);display:flex;flex-direction:column;justify-content:center}
+.champion-card:before{content:"";position:absolute;width:28vw;height:28vw;border:1px solid #ffffff24;border-radius:50%;right:-10vw;top:-15vw;box-shadow:0 0 0 2vw #ffffff08,0 0 0 4vw #ffffff06}
+.champion-card:after{content:"";position:absolute;width:20vw;height:20vw;border-radius:50%;background:linear-gradient(135deg,#ffc20e55,#f7941d00);right:-8vw;bottom:-13vw}
+.crown{font-size:clamp(35px,5vw,115px);line-height:1;margin-bottom:2%}
+.champ-label{font:800 clamp(12px,1.2vw,28px)/1 var(--display);letter-spacing:.17em;color:#ffdf76}
+.champ-name{font:900 clamp(27px,3.3vw,78px)/1.03 var(--display);margin:3% 0;overflow-wrap:anywhere;position:relative;z-index:1}
+.champ-points{font:800 clamp(22px,2.4vw,56px)/1 var(--display);color:#fff}
+.champ-medals{font:700 clamp(14px,1.35vw,32px)/1.2 var(--body);color:#dceeff;margin-top:3%}
+.standings{background:#fff;border:1px solid #dce8f8;border-radius:1.8vw;padding:2.3% 2.8%;box-shadow:0 .7vw 1.8vw #0b2d7210;display:flex;flex-direction:column;min-height:0}
+.standings-head{display:flex;justify-content:space-between;align-items:center;padding:0 1% 1.5%;border-bottom:2px solid #eaf1fa}
+.standings-head b{font:900 clamp(14px,1.35vw,32px)/1 var(--display);color:var(--navy)}
+.standings-head span{font:700 clamp(11px,1vw,24px);color:var(--muted)}
+.table-head,.rank-row{display:grid;grid-template-columns:8% minmax(0,1fr) 13% 13% 13% 15%;align-items:center;gap:1%;padding:1.2% 1.1%}
+.table-head{font:800 clamp(10px,.95vw,22px)/1 var(--display);color:#6980a5;border-bottom:1px solid #e5edf8}
+.rank-list{display:flex;flex-direction:column;justify-content:space-evenly;flex:1;min-height:0}
+.rank-row{border-bottom:1px solid #edf2f9;min-height:0;flex:1}
+.rank-row:last-child{border:0}
+.rank-no{font:900 clamp(17px,1.8vw,42px)/1 var(--display);color:var(--blue)}
+.rank-name{font:800 clamp(15px,1.55vw,37px)/1.05 var(--display);color:var(--navy);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank-val{font:800 clamp(15px,1.45vw,34px)/1 var(--display);text-align:center;color:#263c69}
+.rank-points{font:900 clamp(17px,1.7vw,40px)/1 var(--display);text-align:right;color:var(--blue)}
+.medal-g{color:#d69b00}.medal-s{color:#8393ad}.medal-b{color:#b66c35}
+.category-grid{height:79%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:1.3%}
+.result-card{background:#fff;border:1px solid #dce8f8;border-radius:1.35vw;padding:2.1% 3%;box-shadow:0 .55vw 1.4vw #0b2d7210;display:flex;flex-direction:column;min-height:0;position:relative;overflow:hidden}
+.result-card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:.42vw;background:linear-gradient(var(--cyan),var(--blue),var(--orange))}
+.result-kicker{font:800 clamp(10px,.9vw,21px)/1.1 var(--display);color:var(--orange);letter-spacing:.1em;text-transform:uppercase}
+.result-title{font:900 clamp(17px,1.55vw,37px)/1.06 var(--display);color:var(--navy);margin:.35em 0 .55em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.winner-line{display:grid;grid-template-columns:13% minmax(0,1fr);align-items:center;gap:2%;padding:1.6% 0;border-top:1px solid #edf2f9;min-height:0;flex:1}
+.winner-medal{font-size:clamp(16px,1.55vw,36px);text-align:center}
+.winner-name{font:800 clamp(13px,1.25vw,30px)/1.08 var(--display);color:#233c70;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.winner-name.empty{color:#9aa9bf;font-weight:600;font-style:italic}
+.footer{position:absolute;z-index:2;bottom:2.5%;left:3.2%;right:3.2%;height:5.1%;display:flex;align-items:center;justify-content:space-between;border-top:1px solid #cbdcf2;padding-top:.7%}
+.footer-left{font:800 clamp(10px,.95vw,22px)/1 var(--display);letter-spacing:.12em;color:var(--navy)}
+.footer-left em{font-style:normal;color:var(--orange)}
+.footer-right{font:700 clamp(10px,.95vw,22px)/1 var(--body);color:var(--muted);text-align:right}
+.status{position:absolute;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;border:1px solid #dce8f8;border-radius:18px;padding:22px 30px;box-shadow:0 12px 40px #0b2d7222;text-align:center;font:700 20px var(--body);color:var(--navy);display:none;max-width:80%}
+.status.show{display:block}
+.status small{display:block;color:var(--muted);font-size:.75em;margin-top:6px}
+.controls{position:absolute;z-index:8;right:1%;bottom:1%;display:flex;gap:6px;opacity:.08;transition:opacity .2s}
+.controls:hover{opacity:1}
+.controls button{border:0;border-radius:7px;background:#0b2d72;color:#fff;padding:7px 10px;font:700 12px var(--body);cursor:pointer}
+@media(max-aspect-ratio:1.5/1){.brand-title{font-size:4vw}.section-title{font-size:5vw}.main{top:21%}.leader-layout{grid-template-columns:1fr 1.4fr}.table-head,.rank-row{grid-template-columns:8% minmax(0,1fr) 12% 12% 12% 16%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="screen">
+ <div class="topline"></div>
+ <header class="header">
+  <img class="logo" src="assets/images/logo-porseni.png" alt="Logo PORSENI" onerror="this.style.display='none'">
+  <div class="brand">
+   <div class="brand-kicker">PEKAN OLAHRAGA DAN SENI</div>
+   <div class="brand-title">PORSENI 2026</div>
+   <div class="brand-theme">“Unitas Ad Gloriam”</div>
+  </div>
+  <div class="header-right"><strong>PAC IPNU-IPPNU PATEBON</strong><span>25–26 DESEMBER 2026 · KENDAL</span></div>
+ </header>
+ <main class="main">
+  <section class="view active" id="view-leader">
+   <div class="section-head">
+    <div><div class="eyebrow">Prestasi · Sportivitas · Persatuan</div><div class="section-title">KLASEMEN JUARA UMUM</div></div>
+    <div class="section-note" id="leader-status">Memuat hasil kejuaraan…</div>
+   </div>
+   <div class="leader-layout">
+    <article class="champion-card">
+     <div class="crown">🏆</div><div class="champ-label">PEMUNCAK KLASEMEN</div>
+     <div class="champ-name" id="champion-name">Menunggu hasil</div>
+     <div class="champ-points" id="champion-points">— POIN</div>
+     <div class="champ-medals" id="champion-medals">🥇 — &nbsp; 🥈 — &nbsp; 🥉 —</div>
+    </article>
+    <article class="standings">
+     <div class="standings-head"><b>PERINGKAT KONTINGEN</b><span>5 · 3 · 1 POIN</span></div>
+     <div class="table-head"><span>POS</span><span>NAMA KONTINGEN</span><span>🥇</span><span>🥈</span><span>🥉</span><span style="text-align:right">POIN</span></div>
+     <div class="rank-list" id="rank-list"><div class="rank-row"><span class="rank-no">—</span><span class="rank-name">Data sedang dimuat…</span></div></div>
+    </article>
+   </div>
+  </section>
+  <section class="view" id="view-results">
+   <div class="section-head">
+    <div><div class="eyebrow" id="category-eyebrow">Hasil Kejuaraan</div><div class="section-title" id="category-title">HASIL CABANG LOMBA</div></div>
+    <div class="section-note" id="category-count">Rekap hasil PORSENI 2026</div>
+   </div>
+   <div class="category-grid" id="category-grid"></div>
+  </section>
+ </main>
+ <footer class="footer"><div class="footer-left">BERSATU UNTUK MERAIH <em>KEMULIAAN</em></div><div class="footer-right" id="updated">DATA HASIL KEJUARAAN PORSENI 2026</div></footer>
+ <div class="status" id="status">Menghubungkan ke server hasil kejuaraan…<small>Mohon tunggu sebentar</small></div>
+ <div class="controls"><button id="refresh">↻ Muat ulang</button><button id="full">⛶ Layar penuh</button></div>
+</div>
+<script>
+(function(){
+'use strict';
+var SCRIPT_URL='https://script.google.com/macros/s/AKfycbxkIioAhO7UwoVjpRr_i8yULRzvTa7YIcvPSVuvoI6bBscIEyWP-vCYEgx7ff34GdcX/exec';
+var medals=[],details=[],catalog=[],finalization={},slide=0,categoryPage=0,slideTimer=null,refreshTimer=null;
+var $=function(id){return document.getElementById(id);};
+function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function num(v){var n=Number(v);return Number.isFinite(n)?n:0;}
+function points(x){return num(x.points)||num(x.g)*5+num(x.s)*3+num(x.b);}
+function sortedMedals(){return medals.slice().sort(function(a,b){return points(b)-points(a)||num(b.g)-num(a.g)||num(b.s)-num(a.s)||num(b.b)-num(a.b)||String(a.k||'').localeCompare(String(b.k||''),'id');});}
+function renderLeader(){
+ var rows=sortedMedals(),first=rows[0];
+ $('champion-name').textContent=first?first.k:'Belum ada juara';
+ $('champion-points').textContent=first?points(first)+' POIN':'— POIN';
+ $('champion-medals').textContent=first?'🥇 '+num(first.g)+'  ·  🥈 '+num(first.s)+'  ·  🥉 '+num(first.b):'🥇 —  ·  🥈 —  ·  🥉 —';
+ $('rank-list').innerHTML=rows.slice(0,5).map(function(x,i){
+  return '<div class="rank-row"><span class="rank-no">'+String(i+1).padStart(2,'0')+'</span><span class="rank-name" title="'+esc(x.k)+'">'+esc(x.k)+'</span><span class="rank-val medal-g">'+num(x.g)+'</span><span class="rank-val medal-s">'+num(x.s)+'</span><span class="rank-val medal-b">'+num(x.b)+'</span><span class="rank-points">'+points(x)+'</span></div>';
+ }).join('')||'<div class="rank-row"><span class="rank-name">Belum ada hasil yang diinput panitia.</span></div>';
+ var total=rows.reduce(function(s,x){return s+num(x.g);},0);
+ $('leader-status').textContent=(finalization.finalized?'HASIL RESMI · FINAL':'KLASEMEN SEMENTARA')+'  /  '+total+' MEDALI EMAS';
+}
+function allGroups(){
+ var groups=[];
+ if(catalog.length){
+  catalog.forEach(function(g){(g.kategori||[]).forEach(function(cat){groups.push({cabang:g.cabang,kategori:cat});});});
+ }else{
+  details.forEach(function(d){groups.push({cabang:d.cabang,kategori:d.kategori});});
+ }
+ return groups;
+}
+function renderCategory(){
+ var groups=allGroups(),total=groups.length,pages=Math.max(1,Math.ceil(total/6));
+ categoryPage=categoryPage%pages;
+ var subset=groups.slice(categoryPage*6,categoryPage*6+6);
+ $('category-title').textContent='HASIL CABANG LOMBA';
+ $('category-eyebrow').textContent='Rekap Prestasi · PORSENI 2026';
+ $('category-count').textContent='BAGIAN '+(categoryPage+1)+' / '+pages+'  ·  '+total+' KATEGORI';
+ $('category-grid').innerHTML=subset.map(function(g){
+  var d=details.find(function(x){return x.cabang===g.cabang&&x.kategori===g.kategori;})||{};
+  return '<article class="result-card"><div class="result-kicker">'+esc(g.cabang)+'</div><div class="result-title" title="'+esc(g.kategori)+'">'+esc(g.kategori)+'</div>'+
+   '<div class="winner-line"><span class="winner-medal">🥇</span><span class="winner-name '+(d.juara1?'':'empty')+'">'+esc(d.juara1||'Belum ditetapkan')+'</span></div>'+
+   '<div class="winner-line"><span class="winner-medal">🥈</span><span class="winner-name '+(d.juara2?'':'empty')+'">'+esc(d.juara2||'Belum ditetapkan')+'</span></div>'+
+   '<div class="winner-line"><span class="winner-medal">🥉</span><span class="winner-name '+(d.juara3?'':'empty')+'">'+esc(d.juara3||'Belum ditetapkan')+'</span></div></article>';
+ }).join('')||'<article class="result-card"><div class="result-title">Belum ada data hasil.</div></article>';
+}
+function setSlide(n){
+ slide=n%2;
+ $('view-leader').classList.toggle('active',slide===0);
+ $('view-results').classList.toggle('active',slide===1);
+ if(slide===1)renderCategory();
+}
+function rotate(){setSlide(slide+1);if(slide===1){var pages=Math.max(1,Math.ceil(allGroups().length/6));categoryPage=(categoryPage+1)%pages;}}
+function showStatus(title,detail){var el=$('status');el.innerHTML=esc(title)+'<small>'+esc(detail||'')+'</small>';el.classList.add('show');}
+function hideStatus(){$('status').classList.remove('show');}
+function loadResults(){
+ return fetch(SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'public_championship_results',requestId:String(Date.now())})})
+ .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
+ .then(function(j){
+  if(!j||!j.ok||!j.results)throw new Error(j&&j.error||'Data hasil belum diterima.');
+  medals=Array.isArray(j.results.medals)?j.results.medals:[];
+  details=Array.isArray(j.results.detail)?j.results.detail:[];
+  catalog=Array.isArray(j.catalog)?j.catalog:[];
+  finalization=j.finalization||{};
+  renderLeader();renderCategory();
+  $('updated').textContent='DIPERBARUI '+new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})+' WIB';
+  hideStatus();
+ }).catch(function(err){
+  showStatus('Data hasil belum dapat dimuat',err&&err.message?err.message:'Periksa koneksi internet dan deployment Apps Script.');
+  $('leader-status').textContent='MENUNGGU KONEKSI SERVER';
+ });
+}
+function startTimers(){
+ if(slideTimer)clearInterval(slideTimer);if(refreshTimer)clearInterval(refreshTimer);
+ slideTimer=setInterval(rotate,12000);
+ refreshTimer=setInterval(loadResults,30000);
+}
+$('refresh').addEventListener('click',loadResults);
+$('full').addEventListener('click',function(){var el=document.documentElement;if(!document.fullscreenElement){if(el.requestFullscreen)el.requestFullscreen();}else if(document.exitFullscreen)document.exitFullscreen();});
+document.addEventListener('keydown',function(e){if(e.key.toLowerCase()==='f')$('full').click();if(e.key==='ArrowRight')rotate();if(e.key==='ArrowLeft')setSlide(slide+1);});
+loadResults().then(startTimers);
+})();
+</script>
+</body>
+</html>
