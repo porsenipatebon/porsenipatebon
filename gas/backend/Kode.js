@@ -1225,7 +1225,7 @@ function getChampionshipResults_(){
  if(sh&&sh.getLastRow()>=2){var rows=sh.getDataRange().getValues(),h=rows[0],ix={};h.forEach(function(v,i){ix[String(v)]=i;});
   rows.slice(1).forEach(function(r){var branch=String(r[ix['Cabang Lomba']]||'').trim(),cat=String(r[ix['Kategori']]||'').trim();if(!branch||!cat)return;
    var item={cabang:branch,kategori:cat,juara1:String(r[ix['Juara 1']]||'').trim(),juara2:String(r[ix['Juara 2']]||'').trim(),juara3:String(r[ix['Juara 3']]||'').trim(),updatedAt:r[ix['Diperbarui Pada']]?Utilities.formatDate(new Date(r[ix['Diperbarui Pada']]),perfTz_(),'dd-MM-yyyy HH:mm'):'',updatedBy:String(r[ix['Diperbarui Oleh']]||'')};detail.push(item);
-   [[item.juara1,'g',5],[item.juara2,'s',3],[item.juara3,'b',1]].forEach(function(pair){var name=pair[0];if(!name)return;if(!medalMap[name])medalMap[name]={k:name,g:0,s:0,b:0,points:0};medalMap[name][pair[1]]++;medalMap[name].points+=pair[2];});
+   [[item.juara1,'g',5],[item.juara2,'s',2],[item.juara3,'b',1]].forEach(function(pair){var name=pair[0];if(!name)return;if(!medalMap[name])medalMap[name]={k:name,g:0,s:0,b:0,points:0};medalMap[name][pair[1]]++;medalMap[name].points+=pair[2];});
   });
  }
  var order=Object.keys(KAT);detail.sort(function(a,b){var ai=order.indexOf(a.cabang),bi=order.indexOf(b.cabang);if(ai!==bi)return (ai<0?999:ai)-(bi<0?999:bi);var cats=KAT[a.cabang]||[];return cats.indexOf(a.kategori)-cats.indexOf(b.kategori);});
@@ -1336,7 +1336,7 @@ function buildChampionshipPdfBlob_(state,isTest){
  // LAMPIRAN I — REKAPITULASI PEROLEHAN JUARA SETIAP KONTINGEN
  body.appendPageBreak();
  pageTitle('LAMPIRAN I · SURAT KEPUTUSAN PANITIA PELAKSANA PORSENI 2026','REKAPITULASI PEROLEHAN JUARA KONTINGEN','PORSENI 2026 · PAC IPNU-IPPNU PATEBON');
- para('Rekapitulasi berikut memuat jumlah gelar juara yang diraih setiap kontingen pada seluruh cabang dan kategori perlombaan. Perhitungan poin menggunakan bobot Juara I = 5 poin, Juara II = 3 poin, dan Juara III = 1 poin.',8,false);
+ para('Rekapitulasi berikut memuat jumlah gelar juara yang diraih setiap kontingen pada seluruh cabang dan kategori perlombaan. Perhitungan poin menggunakan bobot Juara I (Emas) = 5 poin, Juara II (Perak) = 2 poin, dan Juara III (Perunggu) = 1 poin.',8,false);
  var recapRows=[['No.','Nama Kontingen','Juara I','Juara II','Juara III','Total Poin']];
  (data.medals||[]).forEach(function(m,i){recapRows.push([String(i+1),m.k,String(m.g||0),String(m.s||0),String(m.b||0),String(m.points||0)]);});
  if(recapRows.length===1)recapRows.push(['—','Belum ada hasil kejuaraan','0','0','0','0']);
