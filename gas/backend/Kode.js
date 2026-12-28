@@ -1254,7 +1254,12 @@ function buildChampionshipPdfBlob_(state,isTest){
  var body=doc.getBody();
  // Tata letak mengikuti dokumen resmi PORSENI lainnya: kop penuh, isi rapi,
  // palet navy-biru dengan aksen emas, dan jarak antarelemen yang konsisten.
- var SIDE=PDF_SIDE||56.7;
+ // Margin halaman 2 cm agar teks & tabel tidak menempel tepi kertas.
+ // Kop di header ditarik keluar margin (indent negatif) supaya tetap selebar A4.
+ body.setMarginLeft(PDF_SIDE).setMarginRight(PDF_SIDE);
+ var kopP=doc.getHeader().getParagraphs()[0];
+ kopP.setIndentStart(-PDF_SIDE).setIndentFirstLine(-PDF_SIDE).setIndentEnd(-PDF_SIDE);
+ var SIDE=0; // jarak tepi sudah diatur oleh margin halaman
  var navy='#0B2D72',blue='#0A63C9',cyan='#12A9E8',gold='#F7941D';
  var ink='#24364B',muted='#64748B',pale='#F3F7FD',paleBlue='#E8F1FF',line='#D7E3F2';
  function center(text,size,bold,color){
@@ -1283,10 +1288,9 @@ function buildChampionshipPdfBlob_(state,isTest){
  function styleTable(table,header,compact){
   table.setBorderWidth(0.65).setBorderColor(line);
   for(var r=0;r<table.getNumRows();r++)for(var c=0;c<table.getRow(r).getNumCells();c++){
-   var cell=table.getCell(r,c),last=c===table.getRow(r).getNumCells()-1;
-   var leftPad=(c===0?SIDE:7),rightPad=(last?SIDE:7);
-   cell.setPaddingTop(compact?5:7).setPaddingBottom(compact?5:7).setPaddingLeft(leftPad).setPaddingRight(rightPad);
-   cell.editAsText().setFontFamily('Arial').setFontSize(compact?8:9).setForegroundColor(ink);
+   var cell=table.getCell(r,c);
+   cell.setPaddingTop(compact?2.5:6).setPaddingBottom(compact?2.5:6).setPaddingLeft(5).setPaddingRight(5);
+   cell.editAsText().setFontFamily('Arial').setFontSize(compact?7.5:9).setBold(false).setForegroundColor(ink);
    if(header&&r===0){cell.setBackgroundColor(navy);cell.editAsText().setBold(true).setForegroundColor('#FFFFFF');}
    else cell.setBackgroundColor(r%2===0?pale:'#FFFFFF');
   }
@@ -1311,7 +1315,7 @@ function buildChampionshipPdfBlob_(state,isTest){
  para('Menetapkan tiga kontingen sebagai Juara Umum PORSENI 2026 dengan urutan dan perolehan poin sebagai berikut:',9,false);
  var winnerRows=[['Peringkat','Nama Kontingen','Total Poin']];
  for(var wi=0;wi<3;wi++){var wm=(data.medals||[])[wi];winnerRows.push([wi===0?'Juara Umum I':wi===1?'Juara Umum II':'Juara Umum III',wm?wm.k:'—',wm?String(wm.points):'—']);}
- appendPaddedTable(winnerRows,[155,260,180],false);
+ appendPaddedTable(winnerRows,[110,281.8,90],false);
  para('Keputusan ini berlaku sejak tanggal ditetapkan. Apabila di kemudian hari terdapat kekeliruan, akan dilakukan perbaikan sebagaimana mestinya.',9,false);
  center(isTest?'Patebon, .................... 2026':'Patebon, .... ................ 2026',9,false,muted);
 
@@ -1324,7 +1328,7 @@ function buildChampionshipPdfBlob_(state,isTest){
  ]);
  sign.setBorderWidth(0);
  sign.setColumnWidth(0,PDF_CONTENT_W/2).setColumnWidth(1,PDF_CONTENT_W/2);
- sign.getRow(2).setMinimumHeight(82);
+ sign.getRow(2).setMinimumHeight(72);
  for(var sr=0;sr<sign.getNumRows();sr++)for(var sc=0;sc<2;sc++){
   var cell=sign.getCell(sr,sc);cell.setPaddingTop(4).setPaddingBottom(4).setPaddingLeft(7).setPaddingRight(7);
   cell.getChild(0).asParagraph().setAlignment(DocumentApp.HorizontalAlignment.CENTER);
@@ -1340,7 +1344,7 @@ function buildChampionshipPdfBlob_(state,isTest){
  var recapRows=[['No.','Nama Kontingen','Juara I','Juara II','Juara III','Total Poin']];
  (data.medals||[]).forEach(function(m,i){recapRows.push([String(i+1),m.k,String(m.g||0),String(m.s||0),String(m.b||0),String(m.points||0)]);});
  if(recapRows.length===1)recapRows.push(['—','Belum ada hasil kejuaraan','0','0','0','0']);
- appendPaddedTable(recapRows,[90,205,55,55,55,150],true);
+ appendPaddedTable(recapRows,[30,225.8,54,54,54,64],true);
 
  // LAMPIRAN II — SATU TABEL SELURUH CABANG/KATEGORI, BERLANJUT OTOMATIS ANTARHALAMAN
  body.appendPageBreak();
@@ -1350,7 +1354,7 @@ function buildChampionshipPdfBlob_(state,isTest){
   g.kategori.forEach(function(c){var x=byKey[normalizeEvent_(g.cabang)+'|'+normalizeEvent_(c)]||{};rowNo++;rows.push([String(rowNo),displayBranchName_(g.cabang),displayCategoryName_(g.cabang,c),x.juara1||'—',x.juara2||'—',x.juara3||'—']);});
  });
  if(rows.length===1)rows.push(['—','Belum ada hasil','—','—','—','—']);
- appendPaddedTable(rows,[85,105,105,100,100,100],true);
+ appendPaddedTable(rows,[30,78,76,99.2,99.2,99.2],true);
  var foot=body.appendParagraph(isTest?'DOKUMEN UJI COBA — BELUM RESMI. Data dapat berubah dan dokumen ini tidak dikirim kepada kontingen.':'Dokumen ini merupakan lampiran resmi Surat Keputusan Penetapan Juara Umum PORSENI 2026 setelah dilakukan finalisasi oleh Panitia Pelaksana.');
  foot.setAlignment(DocumentApp.HorizontalAlignment.CENTER);foot.setIndentStart(SIDE).setIndentEnd(SIDE);foot.setSpacingBefore(12);foot.editAsText().setFontFamily('Arial').setFontSize(8).setItalic(true).setForegroundColor(muted);
  doc.saveAndClose();
