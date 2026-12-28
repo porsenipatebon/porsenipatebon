@@ -1289,8 +1289,8 @@ function buildChampionshipPdfBlob_(state,isTest){
   table.setBorderWidth(0.65).setBorderColor(line);
   for(var r=0;r<table.getNumRows();r++)for(var c=0;c<table.getRow(r).getNumCells();c++){
    var cell=table.getCell(r,c);
-   cell.setPaddingTop(compact?2.5:6).setPaddingBottom(compact?2.5:6).setPaddingLeft(5).setPaddingRight(5);
-   cell.editAsText().setFontFamily('Arial').setFontSize(compact?7.5:9).setBold(false).setForegroundColor(ink);
+   cell.setPaddingTop(6).setPaddingBottom(6).setPaddingLeft(6).setPaddingRight(6);
+   cell.editAsText().setFontFamily('Arial').setFontSize(compact?8.5:9.5).setBold(false).setForegroundColor(ink);
    if(header&&r===0){cell.setBackgroundColor(navy);cell.editAsText().setBold(true).setForegroundColor('#FFFFFF');}
    else cell.setBackgroundColor(r%2===0?pale:'#FFFFFF');
   }
@@ -1302,16 +1302,15 @@ function buildChampionshipPdfBlob_(state,isTest){
  if(isTest){var draft=center('DOKUMEN UJI COBA — BELUM RESMI',10,true,'#B42318');draft.setSpacingAfter(8);}
 
  // HALAMAN 1 — SK DAN PERINGKAT JUARA UMUM
- pageTitle('PANITIA PELAKSANA PEKAN OLAHRAGA DAN SENI','SURAT KEPUTUSAN','PORSENI 2026 · PAC IPNU-IPPNU PATEBON');
+ center('SURAT KEPUTUSAN',17,true,navy).setSpacingAfter(3);
+ center('TENTANG HASIL KEJUARAAN PORSENI 2026',12,true,navy);
  center('Nomor: ....../SK/PORSENI/2026',9,false,muted);
- center('TENTANG',10,true,blue);
- center('PENETAPAN JUARA UMUM PORSENI 2026',12,true,navy);
- center('PANITIA PELAKSANA PORSENI 2026',9,true,ink);
+ var garis=center('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━',7,true,gold);garis.setSpacingAfter(10);
  para('Dengan memohon rahmat Tuhan Yang Maha Esa, Panitia Pelaksana Pekan Olahraga dan Seni (PORSENI) 2026 PAC IPNU-IPPNU Patebon, setelah memperhatikan dan mempertimbangkan hasil seluruh cabang perlombaan, menetapkan keputusan sebagai berikut:',9,false);
  para('Menimbang: bahwa untuk memberikan kepastian dan pengesahan atas hasil kejuaraan PORSENI 2026, perlu ditetapkan Juara Umum berdasarkan hasil akhir seluruh cabang perlombaan.',9,false);
  para('Memperhatikan: hasil penilaian dan rekapitulasi panitia pada seluruh cabang perlombaan PORSENI 2026.',9,false);
  center('MEMUTUSKAN',11,true,blue);
- para('Menetapkan: KEPUTUSAN PANITIA PELAKSANA PORSENI 2026 TENTANG PENETAPAN JUARA UMUM PORSENI 2026.',9,true);
+ para('Menetapkan: KEPUTUSAN PANITIA PELAKSANA PORSENI 2026 TENTANG HASIL KEJUARAAN PORSENI 2026.',9,true);
  para('Menetapkan tiga kontingen sebagai Juara Umum PORSENI 2026 dengan urutan dan perolehan poin sebagai berikut:',9,false);
  var winnerRows=[['Peringkat','Nama Kontingen','Total Poin']];
  for(var wi=0;wi<3;wi++){var wm=(data.medals||[])[wi];winnerRows.push([wi===0?'Juara Umum I':wi===1?'Juara Umum II':'Juara Umum III',wm?wm.k:'—',wm?String(wm.points):'—']);}
@@ -1320,41 +1319,62 @@ function buildChampionshipPdfBlob_(state,isTest){
  center(isTest?'Patebon, .................... 2026':'Patebon, .... ................ 2026',9,false,muted);
 
  // Ketua Panitia di sebelah kiri, Koordinator Perlombaan di sebelah kanan.
+ center('Ditetapkan oleh,',10,false,ink);
  var sign=body.appendTable([
-  ['Mengetahui,','Ditetapkan oleh,'],
   ['Ketua Panitia Pelaksana','Koordinator Perlombaan'],
   ['\u00A0','\u00A0'],
   ['Prasetyo Wahyu A.R.','Sochibul Mustaqim']
  ]);
  sign.setBorderWidth(0);
  sign.setColumnWidth(0,PDF_CONTENT_W/2).setColumnWidth(1,PDF_CONTENT_W/2);
- sign.getRow(2).setMinimumHeight(72);
+ sign.getRow(1).setMinimumHeight(95);
  for(var sr=0;sr<sign.getNumRows();sr++)for(var sc=0;sc<2;sc++){
-  var cell=sign.getCell(sr,sc);cell.setPaddingTop(4).setPaddingBottom(4).setPaddingLeft(7).setPaddingRight(7);
+  var cell=sign.getCell(sr,sc);cell.setPaddingTop(2).setPaddingBottom(2).setPaddingLeft(4).setPaddingRight(4);
   cell.getChild(0).asParagraph().setAlignment(DocumentApp.HorizontalAlignment.CENTER);
-  cell.editAsText().setFontFamily('Arial').setFontSize(9).setForegroundColor(ink).setBold(sr===1||sr===3);
+  cell.editAsText().setFontFamily('Arial').setFontSize(10).setForegroundColor(ink).setBold(sr!==1);
  }
- appendDriveSignature_(sign.getCell(2,0),PDF_TTD_KETUA_ID,150,70);
- appendDriveSignature_(sign.getCell(2,1),PDF_TTD_KOOR_ID,150,70);
+ [PDF_TTD_KETUA_ID,PDF_TTD_KOOR_ID].forEach(function(id,col){
+  var img=appendDriveSignature_(sign.getCell(1,col),id,230,120);
+  // Perbesar juga bila gambar aslinya kecil, dengan proporsi tetap.
+  var k=Math.min(230/img.getWidth(),120/img.getHeight());
+  img.setWidth(Math.round(img.getWidth()*k)).setHeight(Math.round(img.getHeight()*k));
+ });
 
  // LAMPIRAN I — REKAPITULASI PEROLEHAN JUARA SETIAP KONTINGEN
  body.appendPageBreak();
  pageTitle('LAMPIRAN I · SURAT KEPUTUSAN PANITIA PELAKSANA PORSENI 2026','REKAPITULASI PEROLEHAN JUARA KONTINGEN','PORSENI 2026 · PAC IPNU-IPPNU PATEBON');
  para('Rekapitulasi berikut memuat jumlah gelar juara yang diraih setiap kontingen pada seluruh cabang dan kategori perlombaan. Perhitungan poin menggunakan bobot Juara I (Emas) = 5 poin, Juara II (Perak) = 2 poin, dan Juara III (Perunggu) = 1 poin.',8,false);
+ var semua=(data.medals||[]).slice(),sudah={};
+ semua.forEach(function(m){sudah[normalizeEvent_(m.k)]=true;});
+ var shK=SpreadsheetApp.getActiveSpreadsheet().getSheetByName(CFG.kontingen.sheet),tanpaJuara=[];
+ if(shK&&shK.getLastRow()>=2){
+  var kv=shK.getDataRange().getValues(),iN=kv[0].indexOf('Nama Kontingen'),iS=kv[0].indexOf('Status Verifikasi');
+  if(iN<0||iS<0)throw new Error('Kolom Nama Kontingen atau Status Verifikasi tidak ditemukan.');
+  kv.slice(1).forEach(function(r){
+   var nm=canonicalContingentName_(r[iN]),key=normalizeEvent_(nm);
+   if(!key||sudah[key]||!isVerifiedStatus_(r[iS]))return;
+   sudah[key]=true;tanpaJuara.push({k:nm,g:0,s:0,b:0,points:0});
+  });
+ }
+ tanpaJuara.sort(function(a,b){return a.k.localeCompare(b.k,'id');});
+ semua=semua.concat(tanpaJuara);
  var recapRows=[['No.','Nama Kontingen','Juara I','Juara II','Juara III','Total Poin']];
- (data.medals||[]).forEach(function(m,i){recapRows.push([String(i+1),m.k,String(m.g||0),String(m.s||0),String(m.b||0),String(m.points||0)]);});
+ semua.forEach(function(m,i){recapRows.push([String(i+1),m.k,String(m.g||0),String(m.s||0),String(m.b||0),String(m.points||0)]);});
  if(recapRows.length===1)recapRows.push(['—','Belum ada hasil kejuaraan','0','0','0','0']);
  appendPaddedTable(recapRows,[30,225.8,54,54,54,64],true);
 
  // LAMPIRAN II — SATU TABEL SELURUH CABANG/KATEGORI, BERLANJUT OTOMATIS ANTARHALAMAN
  body.appendPageBreak();
  pageTitle('LAMPIRAN II · SURAT KEPUTUSAN PANITIA PELAKSANA PORSENI 2026','REKAPITULASI HASIL SELURUH CABANG LOMBA','PORSENI 2026 · PAC IPNU-IPPNU PATEBON');
- var rows=[['No.','Cabang Lomba','Kategori','Juara I','Juara II','Juara III']],rowNo=0;
+ var head=['No.','Cabang Lomba','Kategori','Peraih Juara'],daftar=[];
  catalog.forEach(function(g){
-  g.kategori.forEach(function(c){var x=byKey[normalizeEvent_(g.cabang)+'|'+normalizeEvent_(c)]||{};rowNo++;rows.push([String(rowNo),displayBranchName_(g.cabang),displayCategoryName_(g.cabang,c),x.juara1||'—',x.juara2||'—',x.juara3||'—']);});
+  g.kategori.forEach(function(c){var x=byKey[normalizeEvent_(g.cabang)+'|'+normalizeEvent_(c)]||{};daftar.push([String(daftar.length+1),displayBranchName_(g.cabang),displayCategoryName_(g.cabang,c),'Juara 1 : '+(x.juara1||'—')+'\nJuara 2 : '+(x.juara2||'—')+'\nJuara 3 : '+(x.juara3||'—')]);});
  });
- if(rows.length===1)rows.push(['—','Belum ada hasil','—','—','—','—']);
- appendPaddedTable(rows,[30,78,76,99.2,99.2,99.2],true);
+ if(!daftar.length)daftar.push(['—','Belum ada hasil','—','—']);
+ for(var mulai=0;mulai<daftar.length;mulai+=12){
+  if(mulai)body.appendPageBreak();
+  appendPaddedTable([head].concat(daftar.slice(mulai,mulai+12)),[30,92,90,269.8],true);
+ }
  var foot=body.appendParagraph(isTest?'DOKUMEN UJI COBA — BELUM RESMI. Data dapat berubah dan dokumen ini tidak dikirim kepada kontingen.':'Dokumen ini merupakan lampiran resmi Surat Keputusan Penetapan Juara Umum PORSENI 2026 setelah dilakukan finalisasi oleh Panitia Pelaksana.');
  foot.setAlignment(DocumentApp.HorizontalAlignment.CENTER);foot.setIndentStart(SIDE).setIndentEnd(SIDE);foot.setSpacingBefore(12);foot.editAsText().setFontFamily('Arial').setFontSize(8).setItalic(true).setForegroundColor(muted);
  doc.saveAndClose();
